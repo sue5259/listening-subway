@@ -15,4 +15,12 @@ The page opens with my own records (Oct 11–25, 2026) as a sample. Visitors can
 
 The whole site is one file: `index.html`.
 
+## P2 · Half Ticket
+
+**Half Ticket** is the follow-up project: two strangers whose listening lines cross each get half of one concert ticket, write each other one letter with a recommended song, and join the two halves at the venue to enter together.
+
+**Live site:** https://sue5259.github.io/listening-subway/half-ticket/
+
+It is a phone-first prototype in one file: `half-ticket/index.html`. It can load a Listening Subway record file (Export JSON) to draw your line. Live pairing between two phones only works inside the Claude artifact version; here, use "혼자 합치기" or "한 화면에서 합치기".
+
 — Yeseo Son
