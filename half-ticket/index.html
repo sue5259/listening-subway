@@ -220,8 +220,38 @@ p{margin:0 0 12px}
 .cand .their{stroke:#8b909a}.cand.win .their{stroke:var(--b)}
 .cand.out{opacity:.35}
 .cand.win{border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b);opacity:1}
+/* matching motion: my line draws first, each candidate's line follows row by row,
+   rings pop where the lines cross, a light sweeps the row, the count spins and lands */
+.cand{position:relative;overflow:hidden}
+.cand .n em{font-style:normal;display:inline-block}
+.cand.run .mine,.cand.run .their{stroke-dasharray:1;stroke-dashoffset:1}
+.cand.run .mine{animation:drawl .5s ease-out forwards}
+.cand.run .their{animation:drawl 1.5s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(.35s + var(--row)*.14s)}
+.cand.run .xr,.cand.run .dot{opacity:0;transform-box:fill-box;transform-origin:center}
+.cand.run .xr{animation:xpop .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(.35s + var(--row)*.14s + var(--at)*1.5s)}
+.cand.run .dot{animation:fadein .3s ease forwards;animation-delay:calc(.35s + var(--row)*.14s + var(--at)*1.5s)}
+.cand.run::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);transform:translateX(-110%);
+  animation:sweep 1.5s ease-in-out forwards;animation-delay:calc(.35s + var(--row)*.14s)}
+.cand.run .n em{color:var(--muted)}
+.cand .n.land em{color:var(--ink);animation:land .35s cubic-bezier(.3,1.6,.5,1)}
+.cand.win{animation:winpulse 1.2s ease-out 1}
+.result.on .box{animation:rise .45s ease-out both}
+.result.on .xings li{animation:rise .4s ease-out both;animation-delay:calc(.25s + var(--i)*.12s)}
+.result.on .xings li .xmark{animation:xpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.3s + var(--i)*.12s)}
+.result.static .box,.result.static .xings li,.result.static .xings li .xmark{animation:none}
+.cnt{display:inline-block;font-variant-numeric:tabular-nums;color:var(--b)}
+.cnt.bump{animation:land .25s ease-out}
+@keyframes drawl{to{stroke-dashoffset:0}}
+@keyframes xpop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes fadein{to{opacity:1}}
+@keyframes sweep{to{transform:translateX(300%)}}
+@keyframes land{0%{transform:translateY(-35%) scale(1.25)}100%{transform:none}}
+@keyframes winpulse{0%{box-shadow:inset 0 0 0 1px var(--b),0 0 0 0 rgba(255,122,26,.55)}100%{box-shadow:inset 0 0 0 1px var(--b),0 0 0 14px rgba(255,122,26,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cand.run .mine,.cand.run .their,.cand.run .xr,.cand.run .dot,.cand.run::after,.cand .n.land em,.cand.win,.result.on .box,.result.on .xings li,.result.on .xings li .xmark,.cnt.bump{animation:none;opacity:1;stroke-dashoffset:0}}
 .scan{height:2px;background:var(--line);overflow:hidden;margin:4px 0 16px}
-.scan i{display:block;height:100%;width:0;background:var(--ink);transition:width 2.4s linear}
+.scan i{display:block;height:100%;width:0;background:var(--ink);transition:width 2.9s linear}
 .result{display:none}
 .result.on{display:block}
 .xings{list-style:none;margin:10px 0 16px;padding:0}
@@ -819,20 +849,40 @@ function candSVG(songs,mine){
   const n=songs.length,w=220,y=20; const xs=songs.map((_,i)=>16+i*((w-32)/Math.max(1,n-1)));
   let k=0; const pts=songs.map((t,i)=>[xs[i],mine.includes(t)?y:(k++%2?6:34)]);
   const ring=x=>`<g><rect x="${x-7}" y="${y-1.5}" width="14" height="3" fill="#fff"/><circle cx="${x-7}" cy="${y}" r="4.5" fill="#000" stroke="#fff" stroke-width="2"/><circle cx="${x+7}" cy="${y}" r="4.5" fill="#000" stroke="#fff" stroke-width="2"/></g>`;
-  return `<svg viewBox="0 0 ${w} 40" aria-hidden="true"><line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${COL.a}" stroke-width="2" opacity=".7"/><polyline class="their" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="2"/>${songs.map((t,i)=>mine.includes(t)?ring(xs[i]):`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="2.5" fill="#8b909a"/>`).join('')}</svg>`;
+  const at=x=>`style="--at:${(x/w).toFixed(3)}"`;
+  return `<svg viewBox="0 0 ${w} 40" aria-hidden="true"><line class="mine" pathLength="1" x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${COL.a}" stroke-width="2" opacity=".7"/><polyline class="their" pathLength="1" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="2"/>${songs.map((t,i)=>mine.includes(t)?`<g class="xr" ${at(xs[i])}>${ring(xs[i])}</g>`:`<circle class="dot" ${at(pts[i][0])} cx="${pts[i][0]}" cy="${pts[i][1]}" r="2.5" fill="#8b909a"/>`).join('')}</svg>`;
 }
-let scanT=0;
+let scanT=0,tickT=0;
+const SCAN_MS=3000,ROW_MS=140,DRAW_MS=1500,LEAD_MS=350; /* row n starts drawing at LEAD+n*ROW and is done DRAW later */
+function tickStop(){cancelAnimationFrame(tickT);}
+/* each row's crossing count spins fast while its line is drawn, then lands on the real number as the last ring appears */
+function tickNumbers(C){
+  const t0=performance.now(),els=[...document.querySelectorAll('#pool .cand .n em')];
+  const step=now=>{
+    let live=false;
+    els.forEach((el,i)=>{const done=LEAD_MS+i*ROW_MS+DRAW_MS, t=now-t0;
+      if(t<done){live=true; if(t>LEAD_MS+i*ROW_MS && (now|0)%3===0)el.textContent=Math.floor(Math.random()*10);}
+      else if(!el.dataset.set){el.dataset.set='1';el.textContent=C[i].n;el.parentNode.classList.add('land');}});
+    if(live)tickT=requestAnimationFrame(step);
+  };
+  tickT=requestAnimationFrame(step);
+}
+/* the result count climbs 0 → n, one crossing at a time */
+function countUp(el,n){if(!el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=n;return;}
+  let k=0;el.textContent=0;const iv=setInterval(()=>{k++;el.textContent=k;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');if(k>=n)clearInterval(iv);},Math.max(90,600/Math.max(1,n)));}
 function runMatch(){
   const mine=[...st.picked];
   const C=POOL.map(p=>({...p,shared:shareOf(p.songs,mine)})).map(p=>({...p,n:p.shared.length}));
   const best=C.slice().sort((a,b)=>b.n-a.n)[0];
   st.match={ok:best.n>=MIN_X,code:best.code,shared:best.shared,songs:best.songs};
   $('mTitle').textContent='같은 공연을 고른 사람을 찾고 있어요';
-  $('pool').innerHTML=C.map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n">${p.n}<small>교차역</small></span></li>`).join('');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('pool').innerHTML=C.map((p,i)=>`<li class="cand${still?'':' run'}" data-c="${p.code}" style="--row:${i}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${still?p.n:0}</em><small>교차역</small></span></li>`).join('');
   $('mResult').className='result'; $('scanBar').style.transition='none'; $('scanBar').style.width='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('scanBar').style.transition='';$('scanBar').style.width='100%';}));
-  clearTimeout(scanT);
-  scanT=setTimeout(showResult,matchMedia('(prefers-reduced-motion: reduce)').matches?0:2500);
+  clearTimeout(scanT); tickStop();
+  if(!still)tickNumbers(C);
+  scanT=setTimeout(showResult,still?0:SCAN_MS);
 }
 function showResult(){
   const m=st.match;
@@ -840,10 +890,11 @@ function showResult(){
   const r=$('mResult'); r.className='result on';
   if(m.ok){
     $('mTitle').textContent=`No.${m.code}과 노선이 교차했어요`;
-    r.innerHTML=`<div class="box"><b>교차역 ${m.shared.length}개</b><p class="fine" style="margin:4px 0 12px">두 노선이 ${m.shared.length}개 역에서 만나요. 어떤 곡인지는 공연장에서 두 반쪽을 합칠 때 공개돼요.</p>
-      <ul class="xings">${m.shared.map((_,i)=>`<li>${XM}<span class="locked">교차역 ${i+1} · 티켓을 합치면 공개</span></li>`).join('')}</ul>
+    r.innerHTML=`<div class="box"><b>교차역 <span class="cnt" id="xCount">${m.shared.length}</span>개</b><p class="fine" style="margin:4px 0 12px">두 노선이 ${m.shared.length}개 역에서 만나요. 어떤 곡인지는 공연장에서 두 반쪽을 합칠 때 공개돼요.</p>
+      <ul class="xings">${m.shared.map((_,i)=>`<li style="--i:${i}">${XM}<span class="locked">교차역 ${i+1} · 티켓을 합치면 공개</span></li>`).join('')}</ul>
       <button class="btn" id="toTicket">내 반쪽 티켓 받기</button></div>`;
     $('toTicket').onclick=()=>go('ticket');
+    if(!r.dataset.static)countUp($('xCount'),m.shared.length);
   }else{
     $('mTitle').textContent='아직 노선이 겹치는 사람이 없어요';
     r.innerHTML=`<div class="box"><b>교차역이 ${MIN_X}개 이상인 사람이 아직 없어요</b><p class="fine" style="margin:4px 0 12px">공연 3일 전까지 새 신청자를 계속 찾아요. 그때까지 못 찾으면 일반 티켓으로 바꾸거나 환불받을 수 있어요.</p>
@@ -1255,8 +1306,9 @@ function route(){
 }
 function runMatchStatic(){ /* coming back: show the result without the scan */
   const mine=[...st.picked];
-  $('pool').innerHTML=POOL.map(p=>({...p,n:shareOf(p.songs,mine).length})).map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n">${p.n}<small>교차역</small></span></li>`).join('');
-  $('scanBar').style.transition='none';$('scanBar').style.width='100%';showResult();
+  $('pool').innerHTML=POOL.map(p=>({...p,n:shareOf(p.songs,mine).length})).map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${p.n}</em><small>교차역</small></span></li>`).join('');
+  $('scanBar').style.transition='none';$('scanBar').style.width='100%';$('pool').querySelectorAll('.n em').forEach(e=>e.parentNode.classList.add('land'));
+  const r=$('mResult');r.dataset.static='1';showResult();delete r.dataset.static;r.classList.add('static');
 }
 function go(h){const cur=location.hash.replace('#','');if(cur===h)route();else location.hash=h?'#'+h:'';if(!h&&!cur)route();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)go(b.dataset.go);});
