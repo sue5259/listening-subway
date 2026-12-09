@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Half Ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700&family=Nanum+Pen+Script&family=Courier+Prime&family=DotGothic16&family=Big+Shoulders+Display:wght@700;800;900&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Continues Listening Subway (P1): black night map, thin coloured lines, Archivo set tight, IBM Plex Mono labels in [brackets],
+   one 4px corner, the double-ring crossing mark. Half A = P1 blue line, half B = P1 orange line. */
+:root{
+  --night:#000; --panel:#0d0f13; --rule:#23262d; --ink:#f2f3f5; --muted:#8b909a; --faint:#555a63; --line:#3a3d44; --hover:#16181c;
+  --a:#2f6bff; --b:#ff7a1a; --go:#1fbf6a; --r:4px;
+  --mono:"IBM Plex Mono","Noto Sans KR",ui-monospace,monospace;
+  --face:"Archivo","Noto Sans KR","Noto Sans JP",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--night);color:var(--ink)}
+body{font:15px/1.6 var(--face);word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mono{font-family:var(--mono)}
+.view{display:none}
+.view.on{display:block}
+.col{max-width:520px;margin:0 auto;padding:0 20px}
+.lab{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lab::before{content:"["}.lab::after{content:"]"}
+
+/* top bar + station title (P1 header grammar) */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:max(12px,env(safe-area-inset-top)) 0 12px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.04em}
+button.brand.home{background:none;border:0;padding:8px 8px 8px 0;margin:-8px 0;color:inherit;cursor:pointer;min-height:44px}
+button.brand.home:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:6px}
+.brand svg{flex:none}
+.sign{padding:0}
+.sign-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:22px 0 14px}
+.sign-name b{display:block;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.sign-name small{display:block;margin-top:10px}
+.badge{flex:none;font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em;padding-bottom:2px}
+.sign-nav{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sign-nav button{flex:1;background:none;border:0;color:var(--muted);font-size:13px;padding:10px 12px;min-height:42px;text-align:left}
+.sign-nav button+button{border-left:1px solid var(--line);text-align:right}
+.sign-nav button:hover{background:var(--hover);color:var(--ink)}
+.sign-nav button[hidden],.btn[hidden]{display:none}
+/* station sign shows only the station name and the route; no English tag, no prev/next box */
+#sEn,.sign-nav{display:none!important}
+.route{padding:16px 0 4px}
+.route ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative}
+.route ol::before{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.route li{position:relative;z-index:1}
+.route button{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--night);padding:0;display:block}
+.route li.done button{border-color:var(--a);background:var(--a)}
+.route li.here button{border:3px solid #fff;background:#000;box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+.route .fill{position:absolute;z-index:0;left:7px;top:50%;height:2px;margin-top:-1px;background:var(--a)}
+
+main{padding:24px 0 64px}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.03em}
+p{margin:0 0 12px}
+.lead{color:var(--muted);margin-bottom:22px}
+.fine{font-size:12px;color:var(--muted)}
+.btn{display:block;width:100%;border:1px solid var(--ink);border-radius:var(--r);background:var(--ink);color:#000;font-size:15px;font-weight:700;padding:15px 18px;min-height:52px;text-align:center}
+.btn.blue{background:var(--a);border-color:var(--a);color:#fff}
+.btn[disabled]{background:transparent;color:var(--faint);border-color:var(--line);cursor:not-allowed}
+.btn+.btn,.btn+.ghost,.ghost+.btn{margin-top:10px}
+.ghost{display:block;width:100%;background:transparent;border:1px solid var(--line);border-radius:var(--r);font-size:14px;color:var(--ink);padding:13px 16px;min-height:48px;text-align:center}
+.ghost:hover{background:var(--hover)}
+.link{background:none;border:0;padding:10px 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:13px}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:16px}
+.stick{position:sticky;bottom:0;background:linear-gradient(rgba(0,0,0,0),#000 32%);padding:26px 0 max(16px,env(safe-area-inset-bottom))}
+.xmark{display:inline-block;vertical-align:middle}
+
+/* start: an app home screen — hero ticket on a blue panel, a ticket-stub summary card, a slide-style start button */
+.home{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.home-top{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.home-hero{position:relative;margin-top:6px;border-radius:30px;overflow:hidden;padding:34px 22px 24px;
+  background:radial-gradient(120% 80% at 85% 0%,#5b8cff 0%,rgba(91,140,255,0) 60%),radial-gradient(90% 70% at 0% 100%,rgba(255,122,26,.55),rgba(255,122,26,0) 60%),linear-gradient(160deg,#2f6bff,#1438b8)}
+.hero-tk{width:50%;max-width:200px;margin:0 auto;transform:rotate(-7deg)}
+.hero-tk .kept{max-width:none}
+.hero-txt{margin-top:44px;color:#fff}
+.home-hero h1{margin:0;font-family:Archivo,Pretendard,sans-serif;font-size:44px;line-height:.95;font-weight:800;letter-spacing:-.04em}
+.home-hero p{margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.86)}
+/* stub card: notches cut where the perforation runs */
+.stub{position:relative;margin-top:14px;background:#eceef2;color:#14161b;border-radius:24px;padding:18px 18px 16px}
+.stub-sec{padding:16px 20px}
+.stub-sec.dash{position:relative;border-top:2px dashed rgba(47,107,255,.45)}
+.stub-sec.dash::before,.stub-sec.dash::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#000}
+.stub-sec.dash::before{left:-11px}.stub-sec.dash::after{right:-11px}
+.stub-k{margin:0 0 14px;font-size:12px;color:#6b707a;font-weight:600}
+.hroute{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);position:relative}
+.hroute::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:8px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--a) 0 45%,var(--b) 55% 100%)}
+.hroute li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.hroute i{display:block;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--a);position:relative;z-index:1}
+.hroute li.b i{border-color:var(--b)}
+.hroute li.x i{width:30px;height:20px;border:0;background:no-repeat center/30px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 16'%3E%3Crect x='8' y='6' width='18' height='4' fill='%2314161b'/%3E%3Ccircle cx='8' cy='8' r='5.5' fill='%23fff' stroke='%2314161b' stroke-width='3'/%3E%3Ccircle cx='26' cy='8' r='5.5' fill='%23fff' stroke='%2314161b' stroke-width='3'/%3E%3C/svg%3E")}
+/* home route: one line, one colour — a single trip, read top to bottom */
+.vroute{list-style:none;margin:0;padding:0;position:relative}
+.vroute li:not(:last-child)::before{content:"";position:absolute;left:9px;top:12px;bottom:-12px;width:4px;background:var(--a)}
+.vroute li{position:relative;display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:0 0 10px}
+.vroute li:last-child{padding-bottom:0}
+.vroute i{display:block;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#fff;border:5px solid var(--a);position:relative;z-index:1}
+.vroute li.x i{width:22px;height:34px;margin-top:-5px;border:0;border-radius:0;background:no-repeat center/16px 34px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 34'%3E%3Crect x='6' y='8' width='4' height='18' fill='%2314161b'/%3E%3Ccircle cx='8' cy='8' r='5.5' fill='%23fff' stroke='%2314161b' stroke-width='3'/%3E%3Ccircle cx='8' cy='26' r='5.5' fill='%23fff' stroke='%2314161b' stroke-width='3'/%3E%3C/svg%3E")}
+.vroute b{display:block;font-size:15px;line-height:1.35}
+.vroute span{display:block;font-size:13px;line-height:1.45;color:#5d626c;letter-spacing:-.01em}
+/* route inside the blue hero: one white line, white stops */
+.wroute{list-style:none;margin:22px 0 0;padding:18px 0 0;border-top:1px solid rgba(255,255,255,.28);display:grid;grid-template-columns:repeat(6,1fr);position:relative}
+.wroute::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:26px;height:3px;border-radius:2px;background:#fff}
+.wroute li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.wroute i{display:block;width:18px;height:18px;border-radius:50%;background:#2f6bff;border:3px solid #fff;position:relative;z-index:1}
+.wroute li.x i{width:30px;height:18px;border:0;border-radius:0;background:no-repeat center/30px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 16'%3E%3Crect x='8' y='6' width='18' height='4' fill='%23fff'/%3E%3Ccircle cx='8' cy='8' r='5.5' fill='%232f6bff' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='26' cy='8' r='5.5' fill='%232f6bff' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E")}
+.stub-grid{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.stub-grid dt{font-size:12px;color:#8a8f99}
+.stub-grid dd{margin:3px 0 0;font-size:15px;font-weight:700}
+/* start row: round demo button + slide-style pill */
+.home-cta{display:flex;gap:10px;align-items:center;margin-top:16px}
+.roundb{flex:none;width:62px;height:62px;border-radius:50%;background:#14161b;border:1px solid var(--rule);color:var(--b);font-family:Archivo,sans-serif;font-size:22px}
+.roundb:focus-visible,.slidebtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.slidebtn{width:100%;margin-top:14px;display:flex;align-items:center;gap:14px;height:62px;padding:6px 20px 6px 6px;border:0;border-radius:31px;background:linear-gradient(90deg,#2f6bff,#5b8cff);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.slidebtn .knob{width:50px;height:50px;border-radius:50%;background:#f2f3f5;display:grid;place-items:center;transition:transform .25s ease}
+.slidebtn:hover .knob,.slidebtn:active .knob{transform:translateX(6px)}
+.slidebtn .t{flex:1;text-align:left}
+.slidebtn .chev{letter-spacing:-2px;font-size:22px;opacity:.6}
+.home-go{margin-top:16px}
+.home-b{display:block;margin:6px auto 0;font-size:13px}
+
+/* my line */
+.connect{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.connect button{background:transparent;border:0;font-size:13px;color:var(--muted);padding:12px 6px;min-height:46px}
+.connect button+button{border-left:1px solid var(--line)}
+.connect button[aria-pressed=true]{background:var(--ink);color:#000}
+.upload{display:none;margin:0 0 12px}
+.upload.on{display:block}
+.upload textarea{display:block;width:100%;resize:none;background:transparent;border:1px dashed var(--line);border-radius:var(--r);padding:14px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);text-align:center}
+.upload textarea::placeholder{color:var(--muted);font-size:14px}
+.upload textarea:focus-visible{outline:2px solid var(--a);outline-offset:1px;border-style:solid}
+#srcNote:empty{display:none}
+.upload .filebtn{display:block;border:1px dashed var(--line);border-radius:var(--r);padding:14px 16px;text-align:center;cursor:pointer}
+.upload .filebtn b{display:block;font-size:15px}
+.upload .filebtn span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.upload .filebtn:focus-within{outline:2px solid var(--a);outline-offset:1px}
+.upload .filelink{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}
+/* typing songs in by hand */
+.addsong{display:none;margin:0 0 12px}
+.addsong.on{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px}
+.addsong input{min-width:0;background:transparent;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;min-height:44px}
+.addsong input:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.addsong button{background:var(--ink);color:#000;border:0;border-radius:var(--r);font-size:13px;font-weight:700;padding:0 14px;min-height:44px}
+.addsong .err{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:#ff8a7a}
+.myline{margin:10px 0 14px;overflow-x:auto;padding-bottom:6px;background:#000}
+.myline svg{display:block}
+.songs{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.songs li{border-bottom:1px solid var(--rule)}
+.songs label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:11px 2px;cursor:pointer;min-height:54px}
+.songs input{width:18px;height:18px;accent-color:var(--a);margin:0}
+.songs b{display:block;font-weight:500;line-height:1.3}
+.songs span{font-size:12px;color:var(--muted)}
+.songs em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:1px 6px}
+
+/* shows */
+.shows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.show{display:grid;grid-template-columns:48px 1fr;gap:14px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:14px;text-align:left;width:100%}
+.show:hover{border-color:var(--line)}
+.show[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.show:disabled{opacity:.4;cursor:not-allowed}
+.sd{font-size:28px;line-height:1;font-weight:800;letter-spacing:-.03em;text-align:center}
+.sd small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);font-weight:400;margin-top:6px}
+.st{font-weight:700;line-height:1.3}
+.sv{font-size:13px;color:var(--muted);margin-top:2px}
+.fit{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--ink);line-height:1.4}
+.fit .xmark{flex:none;transform:scale(.8);transform-origin:left center;margin-right:-4px}
+.fit.t3{color:var(--muted)}
+.show.far{opacity:.6}
+.tierhead{margin:14px 0 2px}
+.tierhead:first-child{margin-top:0}
+.closed{display:inline-block;white-space:nowrap;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400}
+.detail{margin-top:12px}
+.detail-row .detail{margin-top:-2px}
+.detail dl{display:grid;grid-template-columns:78px 1fr;gap:6px 12px;margin:12px 0 16px;font-size:14px}
+.detail dt{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--muted);padding-top:2px}
+.detail dd{margin:0}
+
+/* transfer (matching) */
+.pool{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.cand{display:grid;grid-template-columns:64px 1fr 48px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;transition:border-color .3s,opacity .3s}
+.cand .code{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.cand svg{display:block;width:100%;height:40px}
+.cand .n{text-align:right;font-weight:800;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.cand .n small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.cand .their{stroke:#8b909a}.cand.win .their{stroke:var(--b)}
+.cand.out{opacity:.35}
+.cand.win{border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b);opacity:1}
+.scan{height:2px;background:var(--line);overflow:hidden;margin:4px 0 16px}
+.scan i{display:block;height:100%;width:0;background:var(--ink);transition:width 2.4s linear}
+.result{display:none}
+.result.on{display:block}
+.xings{list-style:none;margin:10px 0 16px;padding:0}
+.xings li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.locked{color:var(--muted);font-size:13px}
+
+/* my half (placeholder ticket until the ticket design step) */
+.half-card{position:relative;background:#f2f3f5;color:#111;border-radius:var(--r);overflow:hidden}
+.half-card .stripe{height:8px;background:var(--a)}
+.half-card.b .stripe{background:var(--b)}
+.half-card .in{padding:18px 30px 20px 18px}
+.half-card.b .in{padding:18px 18px 20px 30px}
+.half-card .who{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#555a63;text-transform:uppercase}
+.half-card .big{font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1;margin:8px 0 14px}
+.half-card .t{font-weight:700;font-size:17px;line-height:1.3}
+.half-card .m{font-size:13px;color:#3a3d44;margin-top:4px}
+.half-card .seam{position:absolute;top:0;bottom:0;right:0;width:16px}
+.half-card.b .seam{right:auto;left:0}
+.tbd{margin-top:10px}
+
+/* hints */
+.timeline{list-style:none;margin:6px 0 22px;padding:0}
+.timeline li{display:grid;grid-template-columns:58px 34px 1fr;gap:10px;position:relative;padding-bottom:22px}
+.timeline li::before{content:"";position:absolute;left:84px;top:20px;bottom:-2px;width:2px;background:var(--line)}
+.timeline li.open::before{background:var(--a)}
+.timeline li:last-child::before{display:none}
+.timeline .d{font-family:var(--mono);font-size:13px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.timeline .d small{display:block;font-size:10px;color:var(--muted)}
+.timeline .dot{display:grid;place-items:center;height:20px;position:relative;z-index:1}
+.timeline .dot i{width:14px;height:14px;border-radius:50%;background:#000;border:2px solid var(--line);display:block}
+.timeline li.open .dot i{border-color:var(--a);background:var(--a)}
+.timeline b{display:block;line-height:1.3}
+.timeline span{font-size:13px;color:var(--muted)}
+.timeline li:not(.open) b{color:var(--faint)}
+.timeline li:not(.open) span{color:var(--faint)}
+
+/* message board */
+#board{margin:-4px 0 18px}
+.compose label.k{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.compose textarea{width:100%;min-height:96px;resize:vertical;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px;font:inherit;font-size:16px;line-height:1.5}
+.compose textarea:focus{outline:none;border-color:var(--ink)}
+.compose .cnt span:last-child{white-space:nowrap}
+.compose .cnt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin:6px 0 14px}
+.compose .err{color:#ff6b6b}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.picks button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picks button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:700}
+.note{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:16px;position:relative}
+.note+.note{margin-top:10px}
+.note.theirs{border-color:var(--b)}
+.note .from{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.note blockquote{margin:0 0 12px;font-size:16px;line-height:1.55}
+.recsong{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px;margin:0 0 12px}
+.recsong input{min-width:0;background:#000;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;min-height:44px}
+.recsong input::placeholder{font-size:14px;color:var(--muted)}
+.recsong input:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.note .song{display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+.note .song i{flex:none;width:10px;height:10px;border-radius:50%;display:block}
+.note .song span{color:var(--muted);font-size:12px;display:block}
+.sealed{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+
+/* envelopes on the message board, after the kotona pop-up envelope: a matte sky-blue envelope on black,
+   folded side and bottom flaps, typewriter address; inside, a hand-cut paper letter that sticks out tilted when opened.
+   tap: the flap swings up, the letter slides out, then comes forward to read */
+.env{--paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .38 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");--mottle:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.012 .03' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .26 0'/></filter><rect width='400' height='400' filter='url(%23m)'/></svg>");--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 .1 0 0 0 0 .2 0 0 0 .16 0'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+  --e1:#7ab6e6;--e2:#86bfec;--e3:#6eaadc;--e4:#5c9bd2;--ink2:#1f2d40;
+  position:relative;width:100%;aspect-ratio:10/7.6;margin:4px 0 0;perspective:1200px;-webkit-user-select:none;user-select:none;cursor:pointer;outline:none;
+  transition:margin-top .55s cubic-bezier(.3,.6,.3,1) .3s}
+.env[data-lock]{cursor:not-allowed}
+.env:focus-visible .body{outline:2px solid #fff;outline-offset:6px;border-radius:6px}
+.env .body{position:absolute;left:6%;right:6%;bottom:6%;height:84%;transition:transform .25s ease;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.env:active .body{transform:scale(.985)}
+.env .back{position:absolute;inset:0;background:var(--grain),linear-gradient(180deg,#5d9bd0,#6aa8dc);border-radius:3px}
+.env .front{position:absolute;inset:0;z-index:3;width:100%;height:100%;overflow:visible}
+.env .flap{position:absolute;left:0;top:0;width:100%;height:80%;overflow:visible;transform-origin:50% 0;z-index:4;filter:drop-shadow(0 3px 3px rgba(10,40,80,.28));
+  transition:transform .55s cubic-bezier(.4,.1,.3,1) .45s,z-index 0s .72s}
+.env .addr{position:absolute;left:0;right:0;bottom:8%;z-index:4;opacity:0;transition:opacity .3s ease 0s;text-align:center;font-family:"Courier Prime","Courier New",var(--mono);font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.env .addr .gap{display:block;height:8px}
+.env .letter{position:absolute;left:9%;right:9%;top:6%;height:88%;color:#1a1714;border-radius:3px;padding:13px 16px 10px 18px;z-index:2;display:flex;flex-direction:column;
+  background:var(--paper),var(--mottle),linear-gradient(165deg,#ddd3c1 0%,#d3c7b2 100%);transform-origin:50% 100%;
+  transition:transform .45s cubic-bezier(.3,.6,.3,1) 0s,z-index 0s .45s,box-shadow .4s ease}
+.env .letter .edge{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible}
+.env .letter .edge path{fill:none;stroke:#1b1815;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.env .lhead{display:flex;justify-content:space-between;gap:8px;font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:700;font-size:11px;color:#26221e}
+.env .hand{flex:1;margin:6px 0 0;font-family:Pretendard,"Noto Sans KR","Noto Sans JP",sans-serif;font-weight:500;font-size:16px;letter-spacing:-.01em;line-height:26px;color:#1d2433;overflow:hidden;
+  background-image:linear-gradient(180deg,rgba(55,65,90,.26) 0 1px,transparent 1px);background-size:100% 26px;background-position:0 23px;background-repeat:repeat-y}
+.env .lfoot{display:flex;justify-content:space-between;gap:8px;font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:700;font-size:10.5px;color:#3c352d;padding-top:4px}
+.env .lfoot span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.env.open{margin-top:36%;transition:margin-top .55s cubic-bezier(.2,.8,.2,1) 0s}
+.env.open .flap{transform:rotateX(180deg) scaleY(.6);z-index:1;transition:transform .55s cubic-bezier(.4,.1,.3,1) .1s,z-index 0s .37s}
+.env.open .addr{opacity:1;transition:opacity .4s ease .45s}
+.env.open .letter{transform:translateY(-50%) rotate(-7deg);transition:transform .7s cubic-bezier(.2,.8,.2,1) .55s,z-index 0s 0s}
+.env.read .letter{transform:translateY(-64%) rotate(-1.5deg) scale(1.05);z-index:6;box-shadow:0 12px 24px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3);transition:transform .55s cubic-bezier(.2,.8,.2,1) 0s,z-index 0s 0s,box-shadow .4s ease}
+.env .sticker{position:absolute;right:10%;top:24%;z-index:2;background:#fff;border-radius:20px;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.35);
+  opacity:0;transform:rotate(68deg) scale(.9);transition:opacity .2s ease 0s,top .45s ease 0s,right .45s ease 0s,transform .45s ease 0s}
+.env .sticker .in{border:3px solid #111;border-radius:15px;padding:7px 14px 8px;text-align:center;background:#fff}
+.env .sticker b{display:block;font-family:Archivo,Pretendard,"Noto Sans JP",sans-serif;font-weight:800;font-size:27px;line-height:1;letter-spacing:-.045em;color:#111;white-space:nowrap;max-width:10ch;overflow:hidden;text-overflow:ellipsis}
+.env .sticker span{display:block;margin-top:3px;font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:600;font-size:10px;color:#444;white-space:nowrap}
+.env.open .sticker{opacity:1;top:-50%;right:-4%;transform:rotate(68deg);transition:opacity .2s ease .7s,top .7s cubic-bezier(.2,.8,.2,1) .7s,right .7s ease .7s,transform .7s ease .7s}
+.env.read .sticker{top:46%;right:-5%;transform:rotate(-9deg) scale(.92);z-index:7;transition:top .55s cubic-bezier(.2,.8,.2,1) .08s,right .55s ease .08s,transform .55s ease .08s}
+@keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.env.nope .body{animation:nope .4s ease}
+.envhint{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 18px;min-height:1.5em}
+@keyframes beckon{50%{opacity:.45}}
+.envhint.tap{color:var(--ink);animation:beckon 1.6s ease-in-out infinite}
+.envcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0 0}
+
+/* platform (venue) */
+.tabs{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 20px}
+.tabs button{flex:1;background:transparent;border:0;font-size:13px;color:var(--muted);padding:12px 4px;min-height:44px}
+.tabs button+button{border-left:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#000}
+.tabs button:disabled{color:var(--faint);cursor:not-allowed}
+.signal{border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;position:relative;display:grid;place-items:center;color:#fff;text-align:center}
+.signal .sbg{position:absolute;inset:0}
+.signal .code{position:relative;font-family:var(--mono);font-size:76px;font-weight:500;letter-spacing:.04em;line-height:1;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.signal .cap{position:relative;font-size:14px;font-weight:700;margin-top:12px}
+@keyframes breathe{50%{opacity:.72}}
+.signal.live .sbg{animation:breathe 1.8s ease-in-out infinite}
+.pair-row{display:flex;flex-direction:column;align-items:center;margin:8px 0 16px}
+.mini{width:46%;aspect-ratio:9/16;background:#16181c;border-radius:16px;padding:6px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.mini .mscreen{width:100%;height:100%;border-radius:11px;background:#000;display:flex;align-items:center;overflow:hidden}
+#miniA,#miniB{flex-direction:column;justify-content:flex-end;align-items:center}#miniB{justify-content:flex-start}
+.mini .mscreen .htk{width:92%;margin:0 auto}
+.pair-row .mini+.mini{margin-top:18px}
+.pair-row.join .mini:first-child{transform:translateY(9px)}
+.pair-row.join .mini:last-child{transform:translateY(-9px)}
+.pair-row .mini{width:40%;aspect-ratio:9/12}
+
+/* full-screen half for two real phones */
+#v-half{position:fixed;inset:0;background:#000;touch-action:manipulation;color:#111}
+#v-half .hstage{position:absolute;left:0;right:0;display:flex;justify-content:center;padding:0 12px}
+#v-half .hstage.a{bottom:0}#v-half .hstage.b{top:0}
+#v-half .hstage .htk{width:100%;max-width:460px}
+#v-half .hfoot.top{top:0;bottom:auto;padding:max(16px,env(safe-area-inset-top)) 24px 0}
+#v-half .hfoot p{color:var(--muted)}#v-half .status{color:var(--muted)}#v-half .hlinks button{color:var(--muted)}#v-half .hold{background:#f2f3f5;color:#000}
+.hcopy{position:absolute;inset:0;padding:max(22px,env(safe-area-inset-top)) 24px 0;pointer-events:none}
+.hcopy.right{padding-left:48px}.hcopy.left{padding-right:48px}
+.hk{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#555a63}
+.hbig{font-size:clamp(52px,15vw,84px);font-weight:800;line-height:.95;margin:10px 0 16px;letter-spacing:-.045em}
+.hshow{font-size:19px;font-weight:700;line-height:1.3}
+.hmeta{font-size:13px;color:#3a3d44;margin-top:4px}
+.hfoot{position:absolute;left:0;right:0;bottom:0;padding:0 24px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hfoot.right{padding-left:48px}.hfoot.left{padding-right:48px}
+.hfoot p{margin:0;font-size:13px;color:#3a3d44;max-width:28ch}
+.hold{width:112px;height:112px;border-radius:50%;border:0;background:#111;color:#fff;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:700;font-size:15px;line-height:1.25}
+.hold svg{position:absolute;inset:-6px;width:124px;height:124px;transform:rotate(-90deg);pointer-events:none}
+.hold circle{fill:none;stroke-width:5}
+.hold .trk{stroke:#d3d6da}.hold .prg{stroke-dasharray:364;stroke-dashoffset:364;stroke-linecap:round}
+.status{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#3a3d44;min-height:1.5em}
+.status b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b9bdc3;margin-right:6px;vertical-align:1px}
+.status.near b{background:var(--go)}
+.hlinks{display:flex;gap:18px;font-size:13px}
+.hlinks button{background:none;border:0;color:#3a3d44;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;min-height:40px}
+
+/* the ticket */
+svg.ticket{display:block;width:100%;height:auto;overflow:visible}
+svg.ticket.anim .gA{animation:slideU .9s cubic-bezier(.2,.8,.2,1) both}
+svg.ticket.anim .gB{animation:slideD .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slideU{from{transform:translateY(-14%)}to{transform:none}}
+@keyframes slideD{from{transform:translateY(14%)}to{transform:none}}
+svg.ticket .xm{transform-box:fill-box;transform-origin:center}
+svg.ticket.anim .xm{animation:pop .45s ease-out .95s both}
+svg.ticket.anim .xt{animation:fade .5s ease 1.2s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes bite{from{transform:scaleY(0)}to{transform:none}}
+svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,.2,1.2) both}
+.tk-half{max-width:330px;margin:0 auto}
+.tk{max-width:300px;margin-left:auto!important;margin-right:auto!important}
+
+
+/* hologram ticket: silver foil stock + blue/orange foil on the crossing mark; layers follow the light */
+:root{--mx:50%;--my:50%;--rx:0deg;--ry:0deg;--h:0}
+.htk{position:relative;isolation:isolate;width:100%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.htk.still{transform:none;filter:none}
+.htk svg.ticket{position:relative}
+.htk .hl{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.htk .silver,.htk .streak,.htk .grain,.htk .glare{-webkit-mask-image:var(--tk-shape);mask-image:var(--tk-shape)}
+.htk .foil,.htk .glit{-webkit-mask-image:var(--tk-mark);mask-image:var(--tk-mark)}
+.htk .silver{mix-blend-mode:multiply;background:
+  radial-gradient(38% 30% at calc(20% + var(--h)*.5%) calc(18% + var(--h)*.2%),rgba(120,160,255,.75),transparent 70%),
+  radial-gradient(34% 26% at calc(85% - var(--h)*.4%) calc(30% + var(--h)*.15%),rgba(190,170,255,.6),transparent 70%),
+  radial-gradient(40% 30% at calc(75% - var(--h)*.3%) calc(78% - var(--h)*.2%),rgba(255,214,90,.8),transparent 70%),
+  radial-gradient(34% 26% at calc(18% + var(--h)*.35%) calc(82% - var(--h)*.25%),rgba(255,170,110,.6),transparent 70%),
+  linear-gradient(180deg,#f4f5f8,#dfe3ea 45%,#f2f3f6 55%,#d9dee7)}
+.htk .streak{mix-blend-mode:soft-light;filter:blur(6px);background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,#fff 6%,rgba(255,255,255,0) 12%,rgba(110,135,200,.7) 19%,rgba(255,255,255,0) 26%);background-size:260% 100%;background-position:calc(var(--h)*1.4%) 0}
+.htk .grain{mix-blend-mode:multiply;opacity:.35;background-image:var(--tk-noise);background-size:180px 180px}
+.htk .foil{mix-blend-mode:multiply;opacity:.9;background-blend-mode:screen;background-repeat:no-repeat;
+  background-image:repeating-linear-gradient(115deg,#2f6bff 0%,#7a9dff 2.8%,#b4c4ff 4.4%,#ffb488 6%,#ff7a1a 8.4%,#ffb27a 10.8%,#a9bcff 12.4%,#6f93ff 14%,#2f6bff 16%),
+    repeating-radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.55) 0 1px,transparent 1px 7px);
+  background-size:260% 260%,100% 100%;background-position:calc(var(--h)*1%) calc(var(--h)*.6%),0 0}
+.htk .glit{mix-blend-mode:multiply;opacity:.5;background-image:radial-gradient(circle,rgba(120,90,200,.55) 0 .6px,transparent 1.2px);background-size:7px 7px;background-position:calc(var(--h)*.3px) calc(var(--h)*-.2px)}
+.htk .glare{mix-blend-mode:soft-light;background:radial-gradient(farthest-corner circle at var(--mx) var(--my),rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,transparent 55%)}
+.htk.anim .hl{animation:fade .5s ease .8s both}
+/* ticket machine on the "my half" screen */
+.machine{--cw:min(300px,74vw);position:relative;width:calc(var(--cw) + 100px);max-width:100%;margin:6px auto 0;padding:38px 0 26px;border-radius:22px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,0) 2px 3px),
+    linear-gradient(90deg,#8d9196 0%,#c9ccd0 18%,#e9ebed 38%,#b9bcc1 60%,#dfe1e4 80%,#9a9ea3 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.3),0 30px 60px rgba(0,0,0,.6)}
+.machine .slot{position:relative;z-index:1;margin:0 auto;width:calc(var(--cw) + 56px);max-width:calc(100% - 16px);height:44px;border-radius:22px;
+  background:linear-gradient(180deg,#f4f5f6,#c3c6ca 55%,#e6e8ea);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.18)}
+.machine .slot i{position:absolute;left:22px;right:22px;top:16px;height:11px;border-radius:6px;background:linear-gradient(180deg,#050506,#24262a);box-shadow:inset 0 2px 3px #000}
+.machine .feed{position:relative;z-index:2;margin:-22px auto 0;width:calc(var(--cw) + 80px);max-width:100%;padding:0 40px 18px;overflow:hidden}
+.machine .feed .tstage{will-change:transform;backface-visibility:hidden}
+.machine .feed.free{overflow:visible;z-index:4}
+.machine .tk-half{max-width:none;width:var(--cw)}
+.machine .feed.printing .htk{transform:none;transition:none;filter:none}
+.machine .feed .htk{transition:transform .12s ease-out,filter .4s ease}
+.tk-acts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tk-acts .link{margin:0}
+
+/* entry QR printed on the ticket: a scan bar passes over it at the gate */
+.htk .qscanbar{opacity:0}
+.htk.scanning .qscanbar{animation:qsc .9s ease-in-out both}
+@keyframes qsc{0%{opacity:1;transform:translateY(0)}100%{opacity:1;transform:translateY(150px)}}
+@media (prefers-reduced-motion:reduce){.htk.scanning .qscanbar{animation:none}}
+
+/* a half's light layers span the whole ticket (masked to the half), so halves and the joined ticket shine identically */
+.htk.ha .hl{top:0;bottom:auto;height:var(--hlh)}
+.htk.hb .hl{top:auto;bottom:0;height:var(--hlh)}
+/* ticket book: the whole ticket, halves kept a hair apart along the tear */
+.kept{max-width:330px;margin:0 auto;display:flex;flex-direction:column;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.kept .kh.b{margin-top:calc(-4.0741% + 7px)}
+.kept .kh .htk{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+/* merging at the gate: the two printed halves slide together, then become one ticket */
+.mergeanim{position:relative;width:100%;aspect-ratio:540/860}
+.mergeanim .ma{position:absolute;left:0;right:0}
+.mergeanim .ma.a{top:0;animation:maU .9s cubic-bezier(.2,.8,.2,1) both}
+.mergeanim .ma.b{top:48.7209%;animation:maD .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes maU{from{transform:translateY(-12%)}to{transform:none}}
+@keyframes maD{from{transform:translateY(12%)}to{transform:none}}
+/* the meeting spot card on the platform */
+.meet{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:16px}
+.meet .k{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.meet .where{display:block;font-size:22px;line-height:1.25}
+.meet .spot{margin:4px 0 12px;font-size:16px;font-weight:700;color:var(--ink)}
+.meet dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:10px;border-top:1px solid var(--rule);padding-top:12px}
+.meet dt{font-size:12px;color:var(--muted)}
+.meet dd{margin:2px 0 0;font-size:14px;font-weight:700}
+.meetmap{margin:0 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--rule)}
+.meetmap svg{display:block;width:100%;height:auto}
+.meetmap .pulse{transform-box:fill-box;transform-origin:center;animation:mpulse 1.8s ease-out infinite}
+@keyframes mpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.meetmap .pulse{animation:none}}
+/* one ticket + gate */
+.tk{position:relative;width:100%;margin:4px 0 16px}
+@keyframes slideL{from{transform:translateX(-30%)}to{transform:none}}
+@keyframes slideR{from{transform:translateX(30%)}to{transform:none}}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.tk .x{transform-box:fill-box;transform-origin:center;animation:pop .45s ease-out both}
+.gate{position:relative;height:150px;border-radius:var(--r);background:var(--panel);border:1px solid var(--rule);overflow:hidden;margin:6px 0 16px}
+.gate .flap{position:absolute;top:50px;width:46%;height:30px;background:var(--b);transition:transform .7s cubic-bezier(.2,.8,.2,1),background .3s}
+.gate .flap.l{left:4%;border-radius:0 15px 15px 0}
+.gate .flap.r{right:4%;border-radius:15px 0 0 15px}
+.gate .post{position:absolute;top:30px;width:4%;height:90px;background:var(--line)}
+.gate .post.l{left:0}.gate .post.r{right:0}
+.gate .msg{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:700}
+.gate .msg small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.gate.open .flap.l{transform:translateX(-96%)}
+.gate.open .flap.r{transform:translateX(96%)}
+.gate.open .flap{background:var(--go)}
+
+/* ticket book */
+.book{display:grid;gap:10px}
+.shared-list{list-style:none;margin:10px 0 0;padding:0}
+.shared-list li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:7px 0}
+.shared-list b{display:block;font-weight:500;line-height:1.3}
+.shared-list span{font-size:12px;color:var(--muted)}
+.past{opacity:.6}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 0 · start -->
+<section class="view" id="v-start">
+  <div class="col home">
+    <div class="home-top"><span class="brand"><svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><rect x="8" y="6.5" width="18" height="3" fill="#f2f3f5"/><circle cx="8" cy="8" r="6" fill="#000" stroke="#2f6bff" stroke-width="3"/><circle cx="26" cy="8" r="6" fill="#000" stroke="#ff7a1a" stroke-width="3"/></svg>HALF TICKET</span><span class="lab">P2 · Listening Subway</span></div>
+
+    <div class="home-hero">
+      <div class="hero-tk" id="heroTk" aria-hidden="true"></div>
+      <div class="hero-txt">
+        <h1>Half Ticket</h1>
+        <p>취향이 겹치는 두 사람이<br>함께 경험하는 라이브 콘서트</p>
+      </div>
+      <ol class="wroute" aria-label="진행 순서"><li><i></i><span>내 노선</span></li><li><i></i><span>공연</span></li><li><i></i><span>교차</span></li><li><i></i><span>편지</span></li><li><i></i><span>플랫폼</span></li><li><i></i><span>티켓북</span></li></ol>
+    </div>
+
+
+    <button class="btn home-go" data-go="line">내 반쪽 찾으러 가기</button>
+    <button class="link home-b" id="asB">두 번째 폰은 B로 열기</button>
+  </div>
+</section>
+
+<!-- shared header for steps 1–7 -->
+<header class="sign" id="sign" hidden>
+  <div class="col">
+    <div class="bar"><button type="button" class="brand home" data-go="" aria-label="Half Ticket 처음 화면으로"><svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><rect x="8" y="6.5" width="18" height="3" fill="#f2f3f5"/><circle cx="8" cy="8" r="6" fill="#000" stroke="#2f6bff" stroke-width="3"/><circle cx="26" cy="8" r="6" fill="#000" stroke="#ff7a1a" stroke-width="3"/></svg>HALF TICKET</button><span class="badge" id="sBadge">1/7</span></div>
+    <div class="sign-main"><div class="sign-name"><b id="sName">내 노선</b><small class="lab" id="sEn">My line</small></div></div>
+    <nav class="sign-nav" aria-label="이전역, 다음역"><button id="sPrev"></button><button id="sNext"></button></nav>
+    <div class="route"><ol id="route"></ol></div>
+  </div>
+</header>
+
+<!-- 1 · my line -->
+<section class="view" id="v-line"><main><div class="col">
+  <h2>좋아하는 곡으로 노선을 만들어요</h2>
+  <p class="lead">고른 곡 하나하나가 내 노선의 역이 돼요. 다른 사람의 노선과 같은 역이 있으면 그곳이 교차역이에요.</p>
+  <div class="connect" role="group" aria-label="청취 기록 연결">
+    <button aria-pressed="true" data-src="ls">Listening Subway</button><button aria-pressed="false" data-src="self">직접 입력</button>
+  </div>
+  <div class="upload" id="upload">
+    <label class="filebtn"><b>P1 기록 파일 불러오기</b><span>Listening Subway의 Export JSON 버튼으로 받은 파일을 골라 주세요</span><input type="file" id="lsFile" accept=".json,application/json"></label>
+  </div>
+  <form class="addsong" id="addSong" autocomplete="off"><input id="addTitle" placeholder="곡 제목" aria-label="곡 제목" maxlength="60"><input id="addArtist" placeholder="가수" aria-label="가수" maxlength="40"><button type="submit">추가</button><p class="err" id="addErr" hidden></p></form>
+  <div class="myline" id="myline" aria-label="내 노선"></div>
+  <p class="fine" id="srcNote"></p>
+  <ul class="songs" id="songs"></ul>
+  <div class="stick"><button class="btn" id="lineNext">추천 공연 보러 가기</button></div>
+</div></main></section>
+
+<!-- 2 · pick a show -->
+<section class="view" id="v-shows"><main><div class="col">
+  <h2>이번 달, 내 노선이 지나는 공연</h2>
+  <p class="lead">내 노선과 가까운 국내 공연을 추천해요. 노선에 있는 가수의 공연, 비슷한 가수의 공연, 같은 장르의 공연 순서예요. 반쪽 티켓은 공연 3일 전까지 신청할 수 있어요.</p>
+  <ul class="shows" id="showList"></ul>
+  <p class="fine" style="margin-top:16px">공연 정보는 12월 2일 기준 공개 일정이에요. 비슷한 가수와 장르 정보는 프로토타입용 예시이고, 실제 서비스에서는 Last.fm과 공연예술통합전산망(KOPIS) 데이터를 써요.</p>
+</div></main></section>
+
+<!-- 3 · transfer (matching) -->
+<section class="view" id="v-match"><main><div class="col">
+  <h2 id="mTitle">같은 공연을 고른 사람을 찾고 있어요</h2>
+  <p class="lead" id="mLead">이름이나 사진 없이 노선만 비교해요. 나와 교차역이 가장 많은 사람과 이어져요.</p>
+  <div class="scan" aria-hidden="true"><i id="scanBar"></i></div>
+  <ul class="pool" id="pool"></ul>
+  <div class="result" id="mResult"></div>
+</div></main></section>
+
+<!-- 4 · my half -->
+<section class="view" id="v-ticket"><main><div class="col">
+  <h2>내 반쪽 티켓이 나왔어요</h2>
+  <p class="lead">나머지 반쪽은 나와 노선이 교차한 사람이 갖고 있어요. 공연 날 공연장에서 만나 두 반쪽을 합쳐요.</p>
+  <div id="halfCard"></div>
+  
+  <div class="box" style="margin-top:18px">
+    <b>입장 규칙</b>
+    <p class="fine" style="margin:6px 0 0">두 반쪽을 맞춰 완성한 티켓으로 함께 입장해요. 공연 시작 30분 전까지 만나지 못하면 반쪽만으로도 입장할 수 있어요.</p>
+  </div>
+  <div class="stick"><button class="btn" data-go="hints">편지 쓰러 가기</button></div>
+</div></main></section>
+
+<!-- 5 · hints -->
+<section class="view" id="v-hints"><main><div class="col">
+  <h2>편지 한 통, 노래 한 곡</h2>
+  <p class="lead">공연 3일 전부터 편지를 쓸 수 있어요. 서로에게 딱 한 번, 짧은 편지와 추천하고 싶은 곡 하나를 남길 수 있어요. 두 편지는 공연 전날, 만날 곳과 함께 도착해요.</p>
+  <ol class="timeline" id="timeline"></ol>
+  <div id="board"></div>
+  <div style="padding:4px 0 max(16px,env(safe-area-inset-bottom))"><button class="btn" id="dayBtn">하루 넘기기</button></div>
+</div></main></section>
+
+<!-- 6 · platform -->
+<section class="view" id="v-venue"><main><div class="col">
+  <div class="tabs" role="group" aria-label="플랫폼 단계" id="vTabs">
+    <button data-t="meet" aria-pressed="true">만날 곳</button><button data-t="find" aria-pressed="false">신호 켜기</button><button data-t="join" aria-pressed="false">폰 맞대기</button><button data-t="gate" aria-pressed="false">개찰구</button>
+  </div>
+  <div id="vMeet">
+    <h2>여기서 기다릴게요!</h2>
+    <div class="meet" id="meet"></div>
+    <button class="btn" style="margin-top:14px" data-tab="find">도착했어요, 신호 켜기</button>
+  </div>
+  <div id="vFind" hidden>
+    <h2>같은 신호를 켠 사람을 찾아요</h2>
+    <p class="lead" id="platNote">화면을 높이 들어 주세요. 나머지 반쪽을 가진 사람의 화면에도 같은 신호가 떠 있어요.</p>
+    <div class="signal live" id="signal"><div class="sbg" id="sbg"></div><div><div class="code" id="sigCode">0427</div><div class="cap">이 신호를 찾아 주세요</div></div></div>
+    <button class="btn" style="margin-top:14px" data-tab="join">찾았어요, 폰을 맞댈게요</button>
+    <button class="link" id="soloEntry">만나지 못했나요? 반쪽으로 입장하기</button>
+  </div>
+  <div id="vJoin" hidden>
+    <h2>두 폰을 위아래로 맞대요</h2>
+    <p class="lead">A 폰의 아래쪽과 B 폰의 위쪽을 절취선끼리 맞대고, 두 사람이 함께 버튼을 누르고 있으면 하나의 티켓이 돼요.</p>
+    <div class="pair-row" id="pairRow"><div class="mini"><div class="mscreen" id="miniA"></div></div><div class="mini"><div class="mscreen" id="miniB"></div></div></div>
+    <button class="btn" id="openHalf">내 반쪽을 전체 화면으로 열기</button>
+    <button class="ghost" id="demoJoin">한 화면에서 합치기</button>
+  </div>
+  <div id="vGate" hidden>
+    <h2 id="gTitle">하나의 티켓이 됐어요</h2>
+    <p class="lead" id="gLead"></p>
+    <div class="tk" id="tk"></div>
+    <div id="gShared" hidden><p class="lab" style="margin:0">교차역</p><ul class="shared-list" id="gSharedList"></ul></div>
+    <div class="gate" id="gate"><div class="post l"></div><div class="post r"></div><div class="flap l"></div><div class="flap r"></div><div class="msg" id="gateMsg">티켓을 대 주세요<small>완성된 티켓 · 2명</small></div></div>
+    <button class="btn" id="gateBtn">개찰구 통과</button>
+  </div>
+</div></main></section>
+
+<!-- 7 · ticket book -->
+<section class="view" id="v-book"><main><div class="col">
+  <h2>티켓북</h2>
+  <p class="lead">함께 완성한 티켓이 한 장으로 저장돼요. 두 반쪽이 맞물렸던 자리는 살짝 벌어진 채로 남아요. 연락처는 남지 않고, 둘이 같이 좋아한 곡과 주고받은 편지만 남아요.</p>
+  <div class="book" id="bookList"></div>
+  <button class="ghost" style="margin-top:22px" data-go="">처음으로</button>
+</div></main></section>
+
+<!-- full-screen half for two real phones side by side -->
+<section class="view" id="v-half" aria-label="내 반쪽 티켓">
+  <div class="hstage" id="hStage"></div>
+  <div class="hfoot" id="hFoot">
+    <p id="hHow">절취선끼리 맞대고 두 사람이 함께 눌러 주세요.</p>
+    <button class="hold" id="holdBtn" aria-describedby="statusTxt"><svg viewBox="0 0 124 124" aria-hidden="true"><circle class="trk" cx="62" cy="62" r="58"/><circle class="prg" id="prg" cx="62" cy="62" r="58"/></svg>함께<br>누르기</button>
+    <div class="status" id="statusTxt" role="status"><b></b>연결 중…</div>
+    <div class="hlinks"><button id="soloBtn">혼자 합치기</button><button id="closeHalf">닫기</button></div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={a:'#2f6bff',b:'#ff7a1a'};
+const XM='<svg class="xmark" width="30" height="14" viewBox="0 0 30 14" aria-hidden="true"><rect x="7" y="5.5" width="16" height="3" fill="#fff"/><circle cx="7" cy="7" r="5" fill="#000" stroke="#fff" stroke-width="2.5"/><circle cx="23" cy="7" r="5" fill="#000" stroke="#fff" stroke-width="2.5"/></svg>';
+
+/* songs: the first eight are the intentional picks in the Listening Subway sample records (Oct 11–25); the rest are sample */
+const CAT=[
+ ['SPEED DEMON','Justin Bieber','Pop'],['hate that i made you love me','Ariana Grande','Pop'],['BIRDS OF A FEATHER','Billie Eilish','Pop'],['Die with a Smile','Lady Gaga','Pop'],
+ ['Beauty and a Beat','Justin Bieber','Pop'],['晩餐歌 - Bansanka','tuki.','J-pop'],['Marigold','Aimyon','J-pop'],['青と夏','Mrs. GREEN APPLE','J-rock'],
+ ['斜陽','ヨルシカ','J-pop'],['Subtitle','Official HIGE DANdism','J-pop'],['Wake Me Up','Avicii','EDM'],['ないものねだり','KANA-BOON','J-rock'],
+ ['Sofia','Clairo','Indie'],['Good Days','SZA','R&B'],['Hype Boy','NewJeans','K-pop'],['Nights','Frank Ocean','R&B']];
+const SONG=Object.fromEntries(CAT.map(s=>[s[0],s]));
+const LINE_A=CAT.slice(0,8).map(s=>s[0]);
+/* times each was picked in the P1 sample records */
+const LS_SAMPLE=[['SPEED DEMON',2],['hate that i made you love me',2],['BIRDS OF A FEATHER',2],['Die with a Smile',2],['Beauty and a Beat',2],['晩餐歌 - Bansanka',1],['Marigold',1],['青と夏',1]];
+const LINE_B=['Good Days','Marigold','Sofia','BIRDS OF A FEATHER','Hype Boy','青と夏','Nights'];
+/* other people who applied for the same show (sample, anonymous: a ticket number and a line) */
+const POOL=[
+ {code:'3184',songs:['Hype Boy','Good Days','Subtitle']},
+ {code:'5520',songs:['Wake Me Up','Die with a Smile','Sofia','Nights']},
+ {code:'0427',songs:LINE_B,partner:true},
+ {code:'7713',songs:['Marigold','ないものねだり','Nights']},
+ {code:'2069',songs:['Beauty and a Beat','SPEED DEMON','Hype Boy']},
+ {code:'9045',songs:['斜陽','Sofia']}];
+const MIN_X=2;
+
+/* real December 2026 shows in Seoul, public listings checked 2 Dec 2026 */
+const SRC={idg:'https://www.indiego.co.kr/schedule',dk:'https://duckcal.net/category/concert',jl:'https://j-live.kr/calendar/',kg:'https://kconcertguide.com/genre/%EB%82%B4%ED%95%9C/',mel:'https://ticket.melon.com/performance/index.htm?prodId=214216',mt:'https://ticket.melon.com/main/index.htm',rh:'https://x.com/rollinghall1995'};
+const SHOWS=[
+ {id:'sds',artist:"Sunny Day Service",like:["Spitz"],d:'2026-12-03',t:'20:00',title:'Sunny Day Service TOUR 2026 in SEOUL',venue:'무신사 개러지',price:'₩88,000',tags:['J-pop','Indie','Rock'],src:'idg'},
+ {id:'kanaboon',artist:"KANA-BOON",like:["Mrs. GREEN APPLE"],d:'2026-12-05',t:'18:00',title:'KANA-BOON 내한공연 CRITICAL HIT PARADE',venue:'YES24 라이브홀',tags:['J-rock','J-pop'],src:'dk'},
+ {id:'khaki',artist:"Khaki",like:[],d:'2026-12-05',t:'19:00',title:'카키 Khaki ONE-MAN Live in Seoul',venue:'KT&G 상상마당 홍대 라이브홀',price:'₩88,000',tags:['J-pop'],src:'jl'},
+ {id:'slowdive',artist:"Slowdive",like:[],d:'2026-12-08',t:'20:00',title:'Slowdive Live 2026 in Seoul',venue:'KBS 아레나',tags:['Indie','Shoegaze','Rock'],src:'dk'},
+ {id:'benny',artist:"Benny Sings",like:["Frank Ocean", "Clairo"],d:'2026-12-12',title:'Benny Sings Live in Seoul',venue:'무신사 개러지',tags:['Pop','Soul','R&B','Indie'],src:'kg'},
+ {id:'homecomings',artist:"Homecomings",like:["Aimyon", "Clairo"],d:'2026-12-13',t:'17:00',title:'Homecomings 내한공연',venue:'무신사 개러지',tags:['J-pop','Indie','Pop'],src:'dk'},
+ {id:'yukiguni',artist:"雪国 Yukiguni",like:["ヨルシカ", "tuki."],d:'2026-12-17',t:'20:00',title:'雪国 Yukiguni “claras” in Seoul, with 유령서점',venue:'얼라이브홀',price:'₩66,000',tags:['J-rock','Indie'],src:'mel'},
+ {id:'nee',artist:"NEE",like:["Kenshi Yonezu", "ヨルシカ"],d:'2026-12-18',t:'20:00',title:'NEE 1st Concert in Korea',venue:'KT&G 상상마당 홍대 라이브홀',price:'₩88,000',tags:['J-rock'],src:'jl'},
+ {id:'cjw',artist:"천진우와 구토유발자들",like:[],d:'2026-12-19',title:'천진우와 구토유발자들 연말 단독공연',venue:'롤링홀',tags:['K-indie','Rock'],src:'mt'},
+ {id:'ncis',artist:"Nothing's Carved In Stone",like:["Mrs. GREEN APPLE", "KANA-BOON"],d:'2026-12-20',t:'18:00',title:"Nothing's Carved In Stone ONE MAN LIVE",venue:'롤링홀',price:'₩88,000',tags:['J-rock'],src:'jl'},
+ {id:'lbc',artist:"이병찬",like:[],d:'2026-12-27',t:'17:00',title:'이병찬 연말 단독 콘서트',venue:'롤링홀',tags:['K-pop','Ballad'],src:'rh'}];
+const DOWK=['일','월','화','수','목','금','토'];
+const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})();
+const daysTo=s=>Math.round((dt(s.d)-TODAY)/864e5);
+const md=x=>`${x.getMonth()+1}월 ${x.getDate()}일 (${DOWK[x.getDay()]})`;
+const whenK=s=>`${md(dt(s.d))}${s.t?' '+s.t:''} · ${s.venue}`;
+
+/* ---------- state ---------- */
+const st={half:'a',src:'ls',self:[],ls:LS_SAMPLE.map(([t,n])=>({t,n})),lsFile:'',picked:new Set(LINE_A),show:null,match:null,day:0,merged:false,entered:false};
+const myGenres=()=>[...new Set([...st.picked].map(t=>(SONG[t][2]||'').toLowerCase()))];
+const shareOf=(a,b)=>a.filter(t=>b.includes(t));
+
+/* ---------- stations (steps) ---------- */
+const STEPS=[
+ {id:'line',ko:'내 노선',en:'My line'},
+ {id:'shows',ko:'공연 고르기',en:'Pick a show'},
+ {id:'match',ko:'교차',en:'Crossing'},
+ {id:'ticket',ko:'반쪽 티켓',en:'My half'},
+ {id:'hints',ko:'편지',en:'Letter'},
+ {id:'venue',ko:'플랫폼',en:'Platform'},
+ {id:'book',ko:'티켓북',en:'Ticket book'}];
+const reach=()=>{ /* how far the trip can go right now */
+  if(!st.show)return 1; if(!st.match||!st.match.ok)return 2; return 6;};
+function drawSign(id){
+  const i=STEPS.findIndex(s=>s.id===id); const s=STEPS[i];
+  $('sBadge').textContent=`${i+1}/${STEPS.length}`; $('sName').textContent=s.ko; $('sEn').textContent=s.en;
+  const p=STEPS[i-1], n=STEPS[i+1];
+  $('sPrev').hidden=!p; if(p){$('sPrev').textContent='← '+p.ko;$('sPrev').onclick=()=>go(p.id);}
+  const canNext=n&&i+1<=reach();
+  $('sNext').hidden=!canNext; if(canNext){$('sNext').textContent=n.ko+' →';$('sNext').onclick=()=>go(n.id);}
+  $('route').innerHTML=STEPS.map((x,k)=>`<li class="${k<i?'done':k===i?'here':''}"><button aria-label="${x.ko}${k===i?' (현재 역)':''}" ${k>reach()?'disabled':''} data-go="${x.id}"></button></li>`).join('')+`<span class="fill" style="width:calc(${(i/(STEPS.length-1))*100}% - 14px)"></span>`;
+}
+
+/* ---------- 1 · my line ---------- */
+function lineSVG(titles,color){
+  const n=titles.length, gap=78, W=88+gap*(n-1), y=70;
+  const G=[...new Set(titles.map(t=>(SONG[t]&&SONG[t][2])||''))].filter(Boolean);
+  const zones=G.map((g,i)=>`<text x="${44+(i+.5)*((W-88)/Math.max(1,G.length))}" y="20" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#555a63">${esc(g.toUpperCase())}</text>`).join('');
+  const dots=titles.map((t,i)=>{const x=44+i*gap;const lab=t.length>10?t.slice(0,9)+'…':t;const up=i%2===1;
+    return `<circle cx="${x}" cy="${y}" r="6" fill="#000" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${up?y-16:y+26}" text-anchor="middle" font-size="11" font-weight="700" fill="#f2f3f5" font-family="Archivo,Noto Sans KR,Noto Sans JP,sans-serif">${esc(lab)}</text>`;}).join('');
+  return `<svg viewBox="0 0 ${W} 110" width="${W}" height="110" role="img" aria-label="내 노선: ${n}개 역">${zones}<line x1="44" y1="${y}" x2="${44+gap*(n-1)}" y2="${y}" stroke="${color}" stroke-width="4"/>${dots}</svg>`;
+}
+function listView(){
+  if(st.src==='ls')return st.ls.map(x=>({row:SONG[x.t],n:x.n}));
+  return st.self.map(t=>({row:SONG[t]}));
+}
+function drawLine(){
+  const L=[...st.picked];
+  $('myline').innerHTML=L.length?lineSVG(L,COL.a):'<p class="fine">곡을 넣으면 여기에 노선이 그려져요.</p>';
+  $('songs').innerHTML=listView().map(({row:[t,a,g],n})=>`<li><label><input type="checkbox" value="${esc(t)}" ${st.picked.has(t)?'checked':''}><div><b>${esc(t)}</b><span>${esc(a)}${n?` · ${n}번 직접 고름`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`).join('');
+  const n=st.picked.size; const b=$('lineNext');
+  b.disabled=n<3; b.textContent=n<3?`3곡 이상 골라 주세요 (지금 ${n}곡)`:`추천 공연 보러 가기`;
+}
+$('songs').addEventListener('change',e=>{const t=e.target.value;if(e.target.checked)st.picked.add(t);else st.picked.delete(t);st.match=null;drawLine();});
+const NOTE={
+  ls:()=>st.lsFile?`${st.lsFile}에서 내가 직접 고른 곡 ${st.ls.length}개를 불러왔어요. ${st.ls.length>10?'많이 고른 10곡을':'모두'} 노선에 넣었어요.`:'',
+  self:()=>st.self.length?`직접 넣은 곡 ${st.self.length}개예요. 체크를 풀면 노선에서 빠져요.`:'좋아하는 곡의 제목과 가수를 넣어 노선을 만들어요. 3곡 이상 넣어 주세요.'};
+function setSrc(k,keep){
+  st.src=k; document.querySelectorAll('.connect button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===k)));
+  $('upload').classList.toggle('on',k==='ls'); $('addSong').classList.toggle('on',k==='self'); $('srcNote').textContent=NOTE[k]();
+  if(!keep){ st.picked=k==='ls'?new Set(st.ls.slice(0,10).map(x=>x.t)):new Set(st.self); st.match=null; }
+  drawLine();
+}
+document.querySelectorAll('.connect button').forEach(b=>b.onclick=()=>setSrc(b.dataset.src));
+/* P1 records: same parser for pasted text and a picked file */
+function loadRecords(text,name){
+  const d=JSON.parse(text), seen=new Map();
+  for(const day of d.dates||[])for(const ses of day.sessions||[])for(const t of ses.intentional||[]){
+    if(!t||!t.title)continue;
+    if(!SONG[t.title]){const row=[t.title,t.artist||'',t.genre||''];CAT.push(row);SONG[t.title]=row;}
+    const when=t.playedAt||day.date||''; const x=seen.get(t.title)||{t:t.title,n:0,last:''};
+    x.n++; if(when>x.last)x.last=when; seen.set(t.title,x);}
+  const all=[...seen.values()].sort((a,b)=>b.n-a.n||(a.last<b.last?1:-1));
+  if(!all.length)throw new Error('empty');
+  st.ls=all; st.lsFile=name; setSrc('ls');
+}
+const BADREC='Listening Subway 기록 파일이 아니에요. P1의 Records 화면에서 Export JSON으로 받은 파일을 골라 주세요.';
+$('lsFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{loadRecords(rd.result,f.name);}catch(err){$('srcNote').textContent=BADREC;}e.target.value='';};
+  rd.readAsText(f);
+});
+$('addSong').addEventListener('submit',e=>{e.preventDefault();
+  const t=$('addTitle').value.trim().replace(/\s+/g,' '),a=$('addArtist').value.trim().replace(/\s+/g,' '),err=$('addErr');
+  if(!t||!a){err.hidden=false;err.textContent='곡 제목과 가수를 모두 넣어 주세요.';return;}
+  const low=x=>x.toLowerCase();
+  let row=CAT.find(r=>low(r[0])===low(t)&&(!r[1]||low(r[1])===low(a)))||CAT.find(r=>low(r[0])===low(t));
+  if(!row){row=[t,a,''];CAT.push(row);SONG[t]=row;}
+  if(st.self.includes(row[0])){err.hidden=false;err.textContent='이미 넣은 곡이에요.';return;}
+  err.hidden=true;st.self.push(row[0]);st.picked.add(row[0]);st.match=null;
+  $('addTitle').value='';$('addArtist').value='';$('addTitle').focus();
+  $('srcNote').textContent=NOTE.self();drawLine();});
+setSrc('ls',true);
+$('lineNext').onclick=()=>go('shows');
+
+/* ---------- 2 · shows ---------- */
+/* three ways a show can sit on my line, strongest first:
+   1 the same artist is on my line · 2 people who play an artist on my line also play this one (example links) · 3 same genre */
+const TIER=['같은 아티스트','비슷한 아티스트','같은 장르'];
+function why(s){
+  const mine=[...st.picked].map(t=>SONG[t]).filter(Boolean);
+  const arts=[...new Set(mine.map(r=>r[1]))], low=a=>String(a).toLowerCase();
+  const same=arts.find(a=>low(a)===low(s.artist));
+  if(same)return {tier:0,score:9,text:`노선에 있는 가수 · ${same}`};
+  const near=(s.like||[]).filter(x=>arts.some(a=>low(a)===low(x)));
+  if(near.length)return {tier:1,score:near.length,text:`${near.join(', ')} 팬들이 함께 듣는 가수`};
+  const hit=s.tags.map(g=>[g,mine.find(r=>low(r[2])===low(g))]).filter(x=>x[1]);
+  if(hit.length){const [g,r]=hit[0];return {tier:2,score:hit.length/s.tags.length,text:`${g} · 노선의 ${r[1]} 곡과 같은 장르`};}
+  return {tier:3,score:0,text:'내 노선과 겹치는 곳이 없어요'};
+}
+function drawShows(){
+  const L=SHOWS.filter(s=>daysTo(s)>=0).map(s=>[s,why(s)]).filter(x=>x[1].tier<3).sort((x,y)=>x[1].tier-y[1].tier||y[1].score-x[1].score||(x[0].d<y[0].d?-1:1));
+  let last=-1;
+  const none0=!L.some(x=>x[1].tier===0);
+  $('showList').innerHTML=L.map(([s,w])=>{const x=dt(s.d),closed=daysTo(s)<3;
+    const head=w.tier!==last?`<li class="tierhead">${w.tier<3?`<span class="lab">${TIER[w.tier]}</span>`:'<span class="lab">그 밖의 이번 달 공연</span>'}</li>`:''; last=w.tier;
+    return `${head}<li><button class="show${w.tier===3?' far':''}" data-id="${s.id}" aria-pressed="${st.show===s}" ${closed?'disabled':''}>
+      <div class="sd">${x.getDate()}<small>${x.getMonth()+1}월 ${DOWK[x.getDay()]}</small></div>
+      <div><div class="st">${esc(s.title)}${closed?'<span class="closed">신청 마감</span>':''}</div><div class="sv">${esc(s.venue)}${s.t?' · '+s.t:''}</div>
+      <div class="fit t${w.tier}">${w.tier<3?XM:''}<span>${esc(w.text)}</span></div></div></button></li>${st.show===s?'<li class="detail-row"><div class="detail box" id="detail"></div></li>':''}`;}).join('')
+    || '<li class="box">이번 달에는 내 노선과 이어지는 공연이 없어요. 노선에 곡을 더하면 다시 찾아볼게요.</li>';
+  if(L.length&&none0)$('showList').insertAdjacentHTML('afterbegin','<li class="tierhead"><span class="lab">같은 아티스트</span><p class="fine" style="margin:6px 0 0">노선에 있는 가수의 국내 공연은 이번 달에 없어요.</p></li>');
+  drawDetail();
+}
+function drawDetail(){
+  const d=$('detail'), s=st.show; if(!s||!d)return;
+  d.innerHTML=`<b style="font-size:18px">${esc(s.title)}</b><p class="fine" style="margin:6px 0 0;color:var(--ink)">${esc(why(s).text)}</p>
+   <dl style="margin-top:10px"><dt>날짜</dt><dd>${md(dt(s.d))}${s.t?' '+s.t:''}</dd><dt>장소</dt><dd>${esc(s.venue)}</dd>${s.price?`<dt>가격</dt><dd>${s.price} (1인)</dd>`:''}<dt>신청 마감</dt><dd>공연 3일 전</dd><dt>공연 정보</dt><dd><a href="${SRC[s.src]}" target="_blank" rel="noopener">공개 일정 보기</a></dd></dl>
+   <button class="btn blue" id="apply">반쪽 티켓 신청하기</button>`;
+  $('apply').onclick=()=>{st.mine={text:'',song:'',artist:'',sent:false};st.match=null;st.day=0;st.merged=false;st.entered=false;go('match');};
+}
+$('showList').addEventListener('click',e=>{const b=e.target.closest('.show');if(!b||b.disabled)return;st.show=SHOWS.find(s=>s.id===b.dataset.id);st.match=null;drawShows();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});});
+
+/* ---------- 3 · transfer ---------- */
+function candSVG(songs,mine){
+  const n=songs.length,w=220,y=20; const xs=songs.map((_,i)=>16+i*((w-32)/Math.max(1,n-1)));
+  let k=0; const pts=songs.map((t,i)=>[xs[i],mine.includes(t)?y:(k++%2?6:34)]);
+  const ring=x=>`<g><rect x="${x-7}" y="${y-1.5}" width="14" height="3" fill="#fff"/><circle cx="${x-7}" cy="${y}" r="4.5" fill="#000" stroke="#fff" stroke-width="2"/><circle cx="${x+7}" cy="${y}" r="4.5" fill="#000" stroke="#fff" stroke-width="2"/></g>`;
+  return `<svg viewBox="0 0 ${w} 40" aria-hidden="true"><line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${COL.a}" stroke-width="2" opacity=".7"/><polyline class="their" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-width="2"/>${songs.map((t,i)=>mine.includes(t)?ring(xs[i]):`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="2.5" fill="#8b909a"/>`).join('')}</svg>`;
+}
+let scanT=0;
+function runMatch(){
+  const mine=[...st.picked];
+  const C=POOL.map(p=>({...p,shared:shareOf(p.songs,mine)})).map(p=>({...p,n:p.shared.length}));
+  const best=C.slice().sort((a,b)=>b.n-a.n)[0];
+  st.match={ok:best.n>=MIN_X,code:best.code,shared:best.shared,songs:best.songs};
+  $('mTitle').textContent='같은 공연을 고른 사람을 찾고 있어요';
+  $('pool').innerHTML=C.map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n">${p.n}<small>교차역</small></span></li>`).join('');
+  $('mResult').className='result'; $('scanBar').style.transition='none'; $('scanBar').style.width='0';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('scanBar').style.transition='';$('scanBar').style.width='100%';}));
+  clearTimeout(scanT);
+  scanT=setTimeout(showResult,matchMedia('(prefers-reduced-motion: reduce)').matches?0:2500);
+}
+function showResult(){
+  const m=st.match;
+  document.querySelectorAll('.cand').forEach(li=>{li.classList.toggle('win',m.ok&&li.dataset.c===m.code);li.classList.toggle('out',!(m.ok&&li.dataset.c===m.code));});
+  const r=$('mResult'); r.className='result on';
+  if(m.ok){
+    $('mTitle').textContent=`No.${m.code}과 노선이 교차했어요`;
+    r.innerHTML=`<div class="box"><b>교차역 ${m.shared.length}개</b><p class="fine" style="margin:4px 0 12px">두 노선이 ${m.shared.length}개 역에서 만나요. 어떤 곡인지는 공연장에서 두 반쪽을 합칠 때 공개돼요.</p>
+      <ul class="xings">${m.shared.map((_,i)=>`<li>${XM}<span class="locked">교차역 ${i+1} · 티켓을 합치면 공개</span></li>`).join('')}</ul>
+      <button class="btn" id="toTicket">내 반쪽 티켓 받기</button></div>`;
+    $('toTicket').onclick=()=>go('ticket');
+  }else{
+    $('mTitle').textContent='아직 노선이 겹치는 사람이 없어요';
+    r.innerHTML=`<div class="box"><b>교차역이 ${MIN_X}개 이상인 사람이 아직 없어요</b><p class="fine" style="margin:4px 0 12px">공연 3일 전까지 새 신청자를 계속 찾아요. 그때까지 못 찾으면 일반 티켓으로 바꾸거나 환불받을 수 있어요.</p>
+      <button class="ghost" data-go="line">노선에 곡 더하기</button></div>`;
+  }
+  drawSign('match');
+}
+
+/* ---------- 4 · my half (placeholder) ---------- */
+function drawTicket(){
+  $('halfCard').innerHTML=`<div class="machine"><div class="slot"><i></i></div><div class="feed" id="tkFeed"><div class="tstage" id="tkStage"><div class="tk-half ${st.half}">${ticketSVG({part:st.half})}</div></div></div></div>
+    <div class="tk-acts"><button class="link" id="reprint">다시 발권하기</button><button class="link" id="gyroBtn">휴대폰 기울여 홀로그램 보기</button></div>`;
+  $('reprint').onclick=printTicket;$('gyroBtn').onclick=e=>holoGyro(e.currentTarget);
+  printTicket();
+}
+function zig(k){const e=k==='a'?16:0;let d=`M${e},0`;for(let i=0;i<=10;i++){const x=k==='a'?(i%2?6:16):(i%2?10:0);d+=` L${x},${i*10}`;}return d+` L${e},100 Z`;}
+
+/* ---------- 5 · message board ---------- */
+/* the meeting spot: a fixed, easy-to-find point at the venue, and a window that closes 30 minutes before the show */
+const SPOT='정문 입구 오른쪽, 첫 번째 기둥 앞';
+const venueOf=()=>((st.show||SHOWS.find(x=>x.id==='homecomings')).venue).replace(/^KT&G /,'');
+const meetWin=()=>{const t=(st.show&&st.show.t)||'19:00',[h,m]=t.split(':').map(Number),f=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`,e=h*60+m;return [f(e-60),f(e-30)];};
+/* example map of the spot: the venue front, the entrance, a row of pillars, and a pin on the first one right of the door */
+function meetMap(venue){
+  /* blueprint-style street map: dotted blocks, white-edged streets, a white ring on the spot */
+  const street=/무신사 개러지/.test(venue)?'잔다리로':'공연장 앞 길';
+  const R=[['M-10 34 L330 34',10],['M-10 158 L330 158',20],['M58 -10 L150 240',12],['M250 -10 L330 92',10],['M150 240 L330 196',10]];
+  const roads=R.map(([d,w])=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w+4}"/>`).join('')+R.map(([d,w])=>`<path d="${d}" fill="none" stroke="#000" stroke-width="${w}"/>`).join('');
+  const F='IBM Plex Mono,Pretendard,Noto Sans KR,monospace';
+  return `<div class="meetmap"><svg viewBox="0 0 320 230" role="img" aria-label="지도: ${esc(venue)} 정문 입구 오른쪽 첫 번째 기둥 앞에서 만나요">
+    <defs><pattern id="mmDots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#fff" opacity=".22"/></pattern></defs>
+    <rect width="320" height="230" fill="#000"/><rect width="320" height="230" fill="url(#mmDots)"/>
+    ${roads}
+    <rect x="168" y="62" width="120" height="76" fill="#000" stroke="#fff" stroke-width="2"/>
+    <text x="228" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif">${esc(venue)}</text>
+    <rect x="196" y="134" width="22" height="8" fill="#fff"/>
+    <text x="207" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="${F}">정문</text>
+    <text x="56" y="162" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#fff" font-family="${F}">${esc(street)}</text>
+    <circle class="pulse" cx="236" cy="146" r="10" fill="none" stroke="#2f6bff" stroke-width="2"/>
+    <circle cx="236" cy="146" r="10" fill="#000" stroke="#2f6bff" stroke-width="4"/>
+    <path d="M236 157 L236 180" stroke="#fff" stroke-width="1.5"/>
+    <text x="236" y="193" font-size="11" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif" text-anchor="middle" text-decoration="underline">첫 번째 기둥 앞</text>
+    <g transform="translate(28 200)"><path d="M0 -10 L5 4 L0 1 L-5 4 Z" fill="#fff"/><text x="0" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="${F}">N</text></g>
+  </svg></div>`;
+}
+const PLATFORM_TXT=()=>`${venueOf()} ${SPOT}`;
+const MAXMSG=80;
+/* what the other half leaves (sample) */
+const THEIRS={a:{text:'공연 당일에 노란색 티셔츠를 입고 갈게요! 곧 만나요!',song:'Lucky Strike',artist:'Maroon 5'},
+              b:{text:'공연 당일에 노란색 티셔츠를 입고 갈게요! 곧 만나요!',song:'Lucky Strike',artist:'Maroon 5'}};
+const CONTACT=/(\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{4})|(@\w)|(https?:|www\.)|(\S+@\S+\.\S+)|카톡|카카오|kakao|인스타|insta|오픈\s?채팅|텔레그램|telegram|디엠|\bdm\b|전화번호/i;
+st.mine={text:'',song:'',artist:'',sent:false}; let msgErr='';
+function hintList(){
+  const s=st.show,x=dt(s.d);
+  const day=n=>{const y=new Date(x);y.setDate(y.getDate()-n);return `${y.getMonth()+1}.${y.getDate()}`;};
+  return [
+    {d:3,title:'편지 쓰기 시작',body:'편지 한 통과 추천곡 하나를 남길 수 있어요'},
+    {d:1,title:'편지 도착 · 만날 곳 공개',body:`두 편지가 함께 열리고, 만날 곳이 정해져요. ${PLATFORM_TXT()}, ${meetWin()[0]}~${meetWin()[1]}`},
+    {d:0,title:'공연 당일',body:'만날 곳에 도착하면 신호를 켜요'}].map(h=>({...h,date:day(h.d)}));
+}
+const songName=t=>SONG[t]?`${SONG[t][0]}`:t;
+function envHTML(o){ /* o: {label, from, to, m, state:'closed'|'open', lock} */
+  const song=o.m.artist!=null?[o.m.song,o.m.artist]:(SONG[o.m.song]||[o.m.song,'']), date=hintList()[1].date;
+  return `<div class="envcap"><span class="lab">${o.label}</span><span class="lab">${esc(o.from)}</span></div>
+  <div class="env ${o.state==='open'?'open':''}" role="button" tabindex="0" ${o.lock?'data-lock aria-disabled="true"':''} aria-label="${esc(o.from)}의 편지 ${o.lock?'(공연 전날 열려요)':'열기'}">
+    <div class="body"><div class="back"></div>
+      <div class="letter"><svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1.6,2.4 C12,1.1 27,2.6 41,1.7 C58,0.8 74,2.5 88,1.4 C93,1.1 97,2 98.5,2.6 C99.2,14 98.1,29 98.8,43 C99.4,60 98.3,77 98.9,90 C99.1,94 98.6,97 98.1,98.3 C84,99.2 69,97.8 53,98.8 C36,99.5 20,98 6,98.9 C3.5,99 2,98.5 1.2,97.9 C0.7,84 1.8,70 1.1,55 C0.5,39 1.7,23 0.9,9 C0.8,5.6 1.1,3.5 1.6,2.4 Z"/></svg>
+        <div class="lhead"><span>To. ${esc(o.to)}</span><span>From. ${esc(o.from)}</span></div>
+        <p class="hand">${o.lock?'':esc(o.m.text)}</p>
+        <div class="lfoot"><span>D-1 · ${date}</span><span>HALF TICKET</span></div></div>
+      ${o.lock?'':`<div class="sticker" aria-label="추천곡 ${esc(song[0])}, ${esc(song[1])}"><div class="in"><b${[...song[0]].length>9?` style="font-size:${Math.max(15,Math.round(27*9/[...song[0]].length))}px;max-width:none"`:''}>${esc(song[0])}</b><span>${esc(song[1])} · 추천곡</span></div></div>`}
+      <svg class="front" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,0 50,62 0,100" fill="#7fbae9"/>
+        <polygon points="100,0 50,62 100,100" fill="#74b0e2"/>
+        <path d="M0,100 C17,83 33,65 41,53 Q50,40 59,53 C67,65 83,83 100,100 Z" fill="rgba(20,60,110,.18)" transform="translate(0,1.6)"/>
+        <path d="M0,100 C17,83 33,65 41,53 Q50,40 59,53 C67,65 83,83 100,100 Z" fill="#7bb7e7"/>
+        <path d="M0,100 C17,83 33,65 41,53 Q50,40 59,53 C67,65 83,83 100,100" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </svg><svg class="flap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L100,0 C87,25 72,48 62,64 Q50,88 38,64 C28,48 13,25 0,0 Z" fill="#80bbea"/><path d="M0,0 C13,25 28,48 38,64 Q50,88 62,64 C72,48 87,25 100,0" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+      <div class="addr">Half Ticket<br>LETTER<span class="gap"></span>To. ${esc(o.to)}<br>From. ${esc(o.from)} · D-1 ${date}</div></div></div>
+  <p class="envhint ${o.lock?'':'tap'}">${o.lock?'공연 전날 열려요':'눌러서 열어 보세요'}</p>`;
+}
+function envToggle(el){
+  const hint=el.nextElementSibling;
+  if(el.hasAttribute('data-lock')){el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');return;}
+  const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!el.classList.contains('open')){
+    el.classList.add('open'); hint.classList.remove('tap'); hint.textContent='';
+    clearTimeout(el._t); el._t=setTimeout(()=>{el.classList.add('read');hint.textContent='누르면 다시 봉투에 넣어요';},quick?0:1300);
+    try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
+  }else{
+    clearTimeout(el._t); el.classList.remove('read');
+    el._t=setTimeout(()=>{el.classList.remove('open');hint.textContent='눌러서 열어 보세요';hint.classList.add('tap');},quick?0:450);
+  }
+}
+document.addEventListener('click',e=>{const el=e.target.closest('.env');if(el)envToggle(el);});
+document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.env');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();envToggle(el);}});
+const meName=()=>'Half '+st.half.toUpperCase(), themName=()=>'No.'+((st.match&&st.match.code)||'0427');
+function myEnv(state){return envHTML({label:'내가 쓴 편지',from:meName(),to:themName(),m:st.mine,state});}
+function theirEnv(lock){const other=st.half==='a'?THEIRS.a:THEIRS.b;return envHTML({label:lock?'상대의 편지':'도착한 편지',from:themName(),to:meName(),m:other,lock});}
+function drawBoard(){
+  const B=$('board'), open=st.day>=1, arrived=st.day>=2, other=st.half==='a'?THEIRS.a:THEIRS.b;
+  if(!open){B.innerHTML='';return;}
+  let h='';
+  if(!st.mine.sent&&!arrived){
+    h+=`<div class="box compose"><label class="k" for="msg">상대에게 쓰는 편지</label>
+      <textarea id="msg" maxlength="${MAXMSG}" placeholder="공연을 기다리는 마음, 그날 입고 갈 옷 색, 좋아하는 자리…">${esc(st.mine.text)}</textarea>
+      <div class="cnt"><span class="err" id="msgErr" role="alert">${esc(msgErr)}</span><span id="msgCnt">${st.mine.text.length}/${MAXMSG}</span></div>
+      <div class="k" style="font-size:13px;font-weight:700;margin:0 0 6px">추천하고 싶은 곡 하나</div>
+      <div class="recsong"><input id="recTitle" placeholder="곡 제목" aria-label="추천곡 제목" maxlength="60" value="${esc(st.mine.song)}"><input id="recArtist" placeholder="가수" aria-label="추천곡 가수" maxlength="40" value="${esc(st.mine.artist||'')}"></div>
+      <p class="fine">이름, 연락처, SNS 계정은 보낼 수 없어요. 한 번 보내면 고칠 수 없어요.</p>
+      <button class="btn blue" id="sendMsg">편지 보내기</button></div>`;
+  }else if(arrived){ /* reading theirs: only their envelope on the board */ }
+  else if(st.mine.sent){h+=myEnv(st.justSent?'open':'closed');}
+
+  if(arrived)h+=theirEnv(false); /* their letter appears only on D-1 */
+  B.innerHTML=h;
+  if(st.justSent){ /* the letter you just wrote goes into its envelope and is sealed */
+    st.justSent=false; const el=B.querySelector('.env'), hint=el.nextElementSibling; hint.classList.remove('tap'); hint.textContent='봉투에 넣는 중…';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('open');setTimeout(()=>{hint.textContent='전송됐어요. 상대방이 공연 전날 확인할 수 있어요.';},1300);}));
+  }
+  if($('msg')){
+    $('msg').addEventListener('input',e=>{st.mine.text=e.target.value;$('msgCnt').textContent=`${st.mine.text.length}/${MAXMSG}`;if(msgErr){msgErr='';$('msgErr').textContent='';}});
+    const recIn=()=>{st.mine.song=$('recTitle').value;st.mine.artist=$('recArtist').value;if(msgErr){msgErr='';$('msgErr').textContent='';}};
+    $('recTitle').addEventListener('input',recIn);$('recArtist').addEventListener('input',recIn);
+    $('sendMsg').onclick=()=>{
+      const t=st.mine.text.trim();
+      if(!t)msgErr='편지를 한 줄 이상 써 주세요.';
+      else if(CONTACT.test(t))msgErr='연락처나 SNS 계정은 보낼 수 없어요. 공연장에서 만나요.';
+      else if(!st.mine.song.trim()||!(st.mine.artist||'').trim())msgErr='추천하고 싶은 곡의 제목과 가수를 넣어 주세요.';
+      else if(CONTACT.test(st.mine.song)||CONTACT.test(st.mine.artist))msgErr='곡 칸에도 연락처나 SNS 계정은 넣을 수 없어요.';
+      else{msgErr='';st.mine.text=t;st.mine.song=st.mine.song.trim().replace(/\s+/g,' ');st.mine.artist=st.mine.artist.trim().replace(/\s+/g,' ');st.mine.sent=true;st.justSent=true;}
+      if(msgErr){drawBoard();$('msg').focus();}else drawHints();
+    };
+  }
+}
+function drawHints(){
+  const H=hintList();
+  $('timeline').innerHTML=H.map((h,i)=>{const open=i<st.day,now=i===st.day-1;
+    return `<li class="${open?'open':''} ${now?'now':''}"><div class="d">${h.d?'D-'+h.d:'D-DAY'}<small>${h.date}</small></div><span class="dot"><i></i></span><div><b>${esc(h.title)}</b><span>${open?esc(h.body):'아직 열리지 않았어요'}</span></div></li>`;}).join('');
+  drawBoard();
+  const done=st.day>=H.length-1; const b=$('dayBtn'); /* after the letters arrive (D-1), the next stop is the show itself */
+  b.hidden=st.day===1&&!st.mine.sent; /* while writing, the only way on is to send */
+  b.textContent=done?'공연 날, 만나러 가기':st.day===0?'D-3로 넘기기':'도착한 편지 확인하기';
+  b.className='btn'+(done?' blue':'');
+}
+$('dayBtn').onclick=()=>{const H=hintList();if(st.day>=H.length-1){st.day=H.length;vtab='meet';go('venue');return;}st.day++;drawHints();};
+
+/* ---------- 6 · platform ---------- */
+function signalBG(code){ /* same pattern on both phones: both line colours, striped by the pair number */
+  const n=[...code].reduce((a,c)=>a+Number(c),0)%4+3;
+  return `repeating-linear-gradient(135deg,${COL.a} 0 ${n*10}px,${COL.l3||COL.b} ${n*10}px ${n*20}px)`;
+}
+let vtab='meet';
+function drawVenue(){
+  const m=st.match||{code:'0427'};
+  $('sigCode').textContent=m.code;
+  $('sbg').style.background=signalBG(m.code);
+  {const s=st.show||SHOWS.find(x=>x.id==='homecomings'),[a,b]=meetWin();
+   $('meet').innerHTML=`<p class="k">만날 곳</p><b class="where">${esc(venueOf())}</b><p class="spot">${esc(SPOT)}</p>${meetMap(venueOf())}
+     <dl><div><dt>만날 시간</dt><dd>${md(dt(s.d))} ${a} ~ ${b}</dd></div><div><dt>공연 시작</dt><dd>${s.t||'19:00'}</dd></div></dl>
+     <p class="fine" style="margin:10px 0 0">${b}까지 만나지 못하면 각자 반쪽으로 입장해요.</p>`;}
+  ['meet','find','join','gate'].forEach(t=>{$('v'+t[0].toUpperCase()+t.slice(1)).hidden=t!==vtab;});
+  document.querySelectorAll('#vTabs button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.t===vtab));b.disabled=b.dataset.t==='gate'&&!st.merged&&!st.solo;});
+  if(vtab==='join'){$('miniA').innerHTML=ticketSVG({part:'a',still:true});$('miniB').innerHTML=ticketSVG({part:'b',still:true});$('pairRow').classList.remove('join');}
+  if(vtab==='gate')drawGate();
+}
+function setTab(t){vtab=t;drawVenue();window.scrollTo(0,0);}
+$('vTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)setTab(b.dataset.t);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab);});
+$('openHalf').onclick=()=>go('half-'+st.half);
+$('demoJoin').onclick=()=>{$('pairRow').classList.add('join');setTimeout(()=>{doMerge();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);};
+$('soloEntry').onclick=()=>{st.solo=true;st.merged=false;setTab('gate');};
+
+function drawGate(){
+  const g=$('gate'); g.classList.toggle('open',st.entered);
+  if(st.merged){if(!$('tk').dataset.done){$('tk').dataset.done='1';
+    if(HOLO.reduce){$('tk').innerHTML=ticketSVG({part:'both',merged:true});}
+    else{$('tk').innerHTML=`<div class="mergeanim"><div class="ma a">${ticketSVG({part:'a',still:true})}</div><div class="ma b">${ticketSVG({part:'b',still:true})}</div></div>`;
+      setTimeout(()=>{if(st.merged&&!st.entered&&$('tk').querySelector('.mergeanim'))$('tk').innerHTML=ticketSVG({part:'both',merged:true});},950);}}$('tk').hidden=false;$('gTitle').textContent='하나의 티켓이 됐어요';const sh=(st.match&&st.match.shared)||[];$('gSharedList').innerHTML=sh.map(t=>`<li>${XM}<div><b>${esc(SONG[t]?SONG[t][0]:t)}</b><span>${esc(SONG[t]?SONG[t][1]:'')}</span></div></li>`).join('');$('gShared').hidden=!sh.length;$('gLead').textContent='취향이 교차한 두 사람이 이 티켓 한 장으로 라이브 콘서트를 함께 즐기러 가요. 둘이 같이 좋아하는 곡도 이제 공개됐어요.';}
+  else{$('gShared').hidden=true;$('tk').hidden=false;$('tk').innerHTML=`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;$('gTitle').textContent='반쪽으로 입장해요';$('gLead').textContent='공연 시작 30분 전까지 만나지 못했어요. 이번에는 내 반쪽만으로 입장할 수 있어요.';}
+  $('gateMsg').innerHTML=st.entered?`입장했어요<small>${st.merged?'완성된 티켓 · 2명':'반쪽 티켓 · 1명'}</small>`:`티켓을 대 주세요<small>${st.merged?'완성된 티켓 · 2명':'반쪽 티켓 · 1명'}</small>`;
+  $('gateBtn').textContent=st.entered?'티켓북 확인하기':'개찰구 통과';
+}
+$('gateBtn').onclick=()=>{if(st.entered){go('book');return;}
+  const tk=$('tk').querySelector('.htk'),btn=$('gateBtn');if(btn.dataset.busy)return;btn.dataset.busy='1';tk&&tk.classList.add('scanning');
+  setTimeout(()=>{delete btn.dataset.busy;gatePass();},HOLO.reduce?0:950);};
+function gatePass(){st.entered=true;try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}
+  if(st.merged)$('tk').innerHTML=ticketSVG({part:'both',merged:true,punched:true});
+  drawGate();}
+
+/* ---------- 7 · ticket book ---------- */
+function drawBook(){
+  const s=st.show,m=st.match;
+  const tk=st.merged?keptTicket(st.entered):`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;
+  const now=s&&m?`<div class="box">${tk}<p class="fine" style="margin:12px 0 0;color:var(--ink)">${md(dt(s.d))} · ${esc(s.venue)} · ${st.merged?`No.${m.code}과 함께 완성한 티켓`:'혼자 입장한 반쪽'}</p>
+    <p class="lab" style="margin:16px 0 0">교차역</p><ul class="shared-list">${m.shared.map(t=>`<li>${XM}<div><b>${esc(SONG[t][0])}</b><span>${esc(SONG[t][1])}</span></div></li>`).join('')}</ul>
+    ${st.day>=2?`<p class="lab" style="margin:18px 0 0">편지</p>${st.mine.sent?myEnv('closed'):''}${theirEnv(false)}`:''}</div>`:'';
+  $('bookList').innerHTML=now+`<div class="box past"><div class="who fine">11월 22일 (토) · 롤링홀</div><b>지난 공연 (예시)</b><p class="fine" style="margin:2px 0 0">No.1209과 함께 완성한 티켓 · 교차역 2개</p></div>`;
+}
+
+/* the kept ticket: both halves, whole, with a thin gap left where they were joined */
+function keptTicket(punched){
+  return `<div class="kept" role="img" aria-label="함께 완성한 하프 티켓, 두 반쪽이 맞물린 자리가 남아 있음"><div class="kh a">${ticketSVG({part:'a',still:true,punched})}</div><div class="kh b">${ticketSVG({part:'b',still:true,punched})}</div></div>`;
+}
+
+/* ---------- the ticket: an upright MetroCard-style stub on silver foil ----------
+   white band with machine-printed (dot-matrix) dates, silver body, a giant show day behind the text,
+   and the ●=● crossing mark across the tear printed in blue-orange hologram foil (A line blue, B line orange).
+   Half A is the top, Half B the bottom. */
+const pairCode=()=>(st.match&&st.match.code)||'0427';
+const DOTG={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11111','00010','00100','00010','00001','10001','01110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],
+'A':['01110','10001','10001','11111','10001','10001','10001'],'B':['11110','10001','10001','11110','10001','10001','11110'],'C':['01110','10001','10000','10000','10000','10001','01110'],'D':['11100','10010','10001','10001','10001','10010','11100'],'E':['11111','10000','10000','11110','10000','10000','11111'],'F':['11111','10000','10000','11110','10000','10000','10000'],'G':['01110','10001','10000','10111','10001','10001','01111'],'H':['10001','10001','10001','11111','10001','10001','10001'],'I':['01110','00100','00100','00100','00100','00100','01110'],'J':['00111','00010','00010','00010','00010','10010','01100'],'K':['10001','10010','10100','11000','10100','10010','10001'],'L':['10000','10000','10000','10000','10000','10000','11111'],'M':['10001','11011','10101','10101','10001','10001','10001'],'N':['10001','10001','11001','10101','10011','10001','10001'],'O':['01110','10001','10001','10001','10001','10001','01110'],'P':['11110','10001','10001','11110','10000','10000','10000'],'Q':['01110','10001','10001','10001','10101','10010','01101'],'R':['11110','10001','10001','11110','10100','10010','10001'],'S':['01111','10000','10000','01110','00001','00001','11110'],'T':['11111','00100','00100','00100','00100','00100','00100'],'U':['10001','10001','10001','10001','10001','10001','01110'],'V':['10001','10001','10001','10001','10001','01010','00100'],'W':['10001','10001','10001','10101','10101','10101','01010'],'X':['10001','10001','01010','00100','01010','10001','10001'],'Y':['10001','10001','10001','01010','00100','00100','00100'],'Z':['11111','00001','00010','00100','01000','10000','11111'],
+':':['00000','01100','01100','00000','01100','01100','00000'],'.':['00000','00000','00000','00000','00000','01100','01100'],'/':['00000','00001','00010','00100','01000','10000','00000'],'-':['00000','00000','00000','11111','00000','00000','00000'],',':['00000','00000','00000','00000','01100','00100','01000'],' ':['00000','00000','00000','00000','00000','00000','00000']};
+function dots(str,x,y,h,fill,anchor){ /* h = glyph height; y = baseline */
+  const c=h/7, adv=c*6, w=str.length*adv-c; let x0=anchor==='end'?x-w:anchor==='middle'?x-w/2:x;
+  let out='';[...str.toUpperCase()].forEach((ch,i)=>{const g=DOTG[ch]||DOTG[' '];g.forEach((row,r)=>{[...row].forEach((b,k)=>{if(b==='1')out+=`<circle cx="${(x0+i*adv+k*c+c/2).toFixed(1)}" cy="${(y-h+r*c+c/2).toFixed(1)}" r="${(c*.42).toFixed(2)}"/>`;});});});
+  return `<g fill="${fill}">${out}</g>`;
+}
+
+const TW=540,TH=860,MID=430,TEETH=14,AMP=9;
+function tearPts(){const pts=[];for(let i=0;i<=TEETH;i++)pts.push([i*TW/TEETH,MID+(i%2?AMP:-AMP)]);return pts;}
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const TK={body:'#eceef2',band:'#eceef2',mark:'#c3c9d5',num:'#ff7a1a',blue:'#1f4fd6',ink:'#1a2140'};
+const TSHAPE=`M24,0 H${TW-64} L${TW},64 V${TH-24} Q${TW},${TH} ${TW-24},${TH} H24 Q0,${TH} 0,${TH-24} V24 Q0,0 24,0 Z`;
+const MK={l:108,r:258,rad:72,sw:30,bar:26};
+const TMARK=`<g fill='none' stroke='#000' stroke-width='${MK.sw}'><circle cx='${MK.l}' cy='${MID}' r='${MK.rad}'/><circle cx='${MK.r}' cy='${MID}' r='${MK.rad}'/></g><rect x='${MK.l+MK.rad}' y='${MID-MK.bar/2}' width='${MK.r-MK.l-2*MK.rad}' height='${MK.bar}'/>`;
+const QRB={x:364,y:355,s:150};
+const pad2=n=>String(n).padStart(2,'0');
+const estW=(t,fs)=>[...t].reduce((w,c)=>w+(c.charCodeAt(0)>0x2e80?fs:fs*.56),0);
+let tkN=0;
+function ticketSVG(o){ /* o: {part:'a'|'b'|'both', merged, punched, anim, still} -> HTML string */
+  const id='t'+(++tkN);
+  const s=st.show||SHOWS.find(x=>x.id==='homecomings'), x=dt(s.d), mo=x.getMonth(), day=x.getDate();
+  const time=s.t||'19:00', code=pairCode(), yy=String(x.getFullYear()).slice(2);
+  const venue=s.venue.replace(/^KT&G /,''), who=s.artist||s.title;
+  const mmddyy=`${pad2(mo+1)}/${pad2(day)}/${yy}`;
+  const tear=tearPts(), tp=tear.map(p=>p.join(',')).join(' ');
+  const SANS='Archivo,Liberation Sans,Arial,sans-serif', KR='Pretendard,Noto Sans KR,sans-serif';
+  const I=TK.ink;
+  const showLine=`${who} · ${venue}`, sl=estW(showLine,16)>380?` textLength="380" lengthAdjust="spacingAndGlyphs"`:'';
+  const oval=(cx,cy,f)=>`<g><ellipse cx="${cx}" cy="${cy}" rx="34" ry="40" fill="${f}"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="${SANS}" font-weight="800" font-size="20" fill="#fff" transform="rotate(-8 ${cx} ${cy})">LIVE</text></g>`;
+  const body=`
+    <path d="${TSHAPE}" fill="${TK.body}"/><rect width="${TW}" height="150" fill="${TK.band}"/>
+    <g fill="none" stroke="${TK.mark}" stroke-width="${MK.sw}"><circle cx="${MK.l}" cy="${MID}" r="${MK.rad}"/><circle cx="${MK.r}" cy="${MID}" r="${MK.rad}"/></g><rect x="${MK.l+MK.rad}" y="${MID-MK.bar/2}" width="${MK.r-MK.l-2*MK.rad}" height="${MK.bar}" fill="${TK.mark}"/>
+    <text x="${TW-14}" y="790" text-anchor="end" font-family="${SANS}" font-weight="800" font-size="330" letter-spacing="-14" fill="${TK.body}" stroke="${TK.num}" stroke-width="2.5" paint-order="stroke" opacity=".9">${day}</text>
+    <text x="30" y="40" font-family="${SANS}" font-weight="700" font-size="18" fill="${TK.blue}">Half Ticket Use</text>
+    ${dots('EXPIRES',30,80,20,I)}${dots(mmddyy,286,80,20,I)}
+    ${dots(`${x.getFullYear()}${pad2(mo+1)}${pad2(day)}${time.slice(0,2)}`,30,110,20,I)}${dots(code,286,110,20,I)}
+    <text x="${TW-30}" y="134" text-anchor="end" font-family="${KR}" font-weight="700" font-size="14" fill="${I}">반쪽만으로는 무효.</text>
+    <text x="30" y="254" font-family="${SANS}" font-weight="800" font-size="22" fill="${I}">Listening Subway</text>
+    ${dots('HALF A',30,334,50,I)}${oval(470,302,COL.a)}
+    <text x="30" y="372" font-family="${KR}" font-weight="700" font-size="16" fill="${I}"${sl}>${esc(showLine)}</text>
+    ${dots('HALF B',30,534,50,I)}${oval(470,560,COL.b)}
+    <text x="30" y="568" font-family="${KR}" font-weight="700" font-size="16" fill="${I}">${mo+1}월 ${day}일 (${DOWK[x.getDay()]}) ${time} · 2인 입장</text>
+    <rect x="30" y="598" width="176" height="48" fill="none" stroke="${I}" stroke-width="3"/>${dots('ONE SHOW',42,632,22,I)}
+    ${dots(MON[mo],228,646,48,I)}
+    <text x="30" y="690" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">공연 당일 1회 유효. 두 반쪽을 함께 제시해야 하며</text>
+    <text x="30" y="711" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">양도할 수 없습니다. Non Transferable.</text>
+    <line x1="30" y1="776" x2="${TW-30}" y2="776" stroke="${I}" stroke-width="1.5" opacity=".5"/>
+    ${dots('ADMIT 2',30,812,20,I)}${dots(time,30,840,20,I)}
+    ${dots('HALF VALID',TW-30,812,18,I,'end')}${dots(mmddyy,TW-30,840,18,I,'end')}`;
+  /* entry QR across the tear: half A holds its top, half B its bottom; only joined is it a whole code */
+  const m=(QRB.s-8)/(QN+2), q0x=QRB.x+4+m, q0y=QRB.y+4+m;
+  const qr=`<g class="qrt"${o.punched?' opacity=".35"':''}><rect x="${QRB.x}" y="${QRB.y}" width="${QRB.s}" height="${QRB.s}" rx="8" fill="#fff"/>
+    <path transform="translate(${q0x.toFixed(2)} ${q0y.toFixed(2)}) scale(${m.toFixed(4)})" d="${qrModules()}" fill="#0b0d12" shape-rendering="crispEdges"/></g>
+    <rect class="qscanbar" x="${QRB.x}" y="${QRB.y-6}" width="${QRB.s}" height="12" fill="url(#${id}s)"/>`;
+  /* gate validation: an ink stamp, one per half so a solo entry is stamped too */
+  const stampAt=(cy)=>`<g transform="rotate(-12 300 ${cy})" opacity=".82"><rect x="214" y="${cy-30}" width="172" height="60" rx="8" fill="none" stroke="${TK.blue}" stroke-width="4"/><text x="300" y="${cy-4}" text-anchor="middle" font-family="${KR}" font-weight="800" font-size="20" fill="${TK.blue}">입장 완료</text><text x="300" y="${cy+20}" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="14" letter-spacing="1" fill="${TK.blue}">${pad2(mo+1)}.${pad2(day)} ${time} · ${code}</text></g>`;
+  const stamps=o.punched?stampAt(196)+stampAt(735):'';
+  const defs=`<defs><clipPath id="${id}c"><path d="${TSHAPE}"/></clipPath><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity="0"/><stop offset=".5" stop-color="#2f6bff" stop-opacity=".6"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}a"><polygon points="0,0 ${TW},0 ${[...tear].reverse().map(p=>p.join(',')).join(' ')}"/></clipPath>
+    <clipPath id="${id}b"><polygon points="${tp} ${TW},${TH} 0,${TH}"/></clipPath></defs>`;
+  const inner=`<g clip-path="url(#${id}c)">${body}${qr}${stamps}</g>`;
+  const half=k=>`<g class="g${k.toUpperCase()}" clip-path="url(#${id}${k})">${inner}</g>`;
+  const vb=o.part==='a'?[0,0,TW,MID+AMP+2]:o.part==='b'?[0,MID-AMP-2,TW,TH-MID+AMP+2]:[0,0,TW,TH];
+  const svgBody=o.part==='both'?half('a')+half('b')+(o.merged?`<polyline points="${tp}" fill="none" stroke="${I}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 6"/>`:''):half(o.part);
+  const label=o.part==='both'?`하나로 합쳐진 하프 티켓. ${s.title}, ${venue}, ${mo+1}월 ${day}일 ${time}${o.punched?', 입장 완료':''}`:`하프 티켓 Half ${o.part.toUpperCase()}. ${s.title}, ${venue}, ${mo+1}월 ${day}일 ${time}${o.punched?', 입장 완료':''}`;
+  /* foil masks share the ticket's viewBox, cut to the same half */
+  const clip=o.part==='a'?`<clipPath id='h'><polygon points='0,0 ${TW},0 ${[...tear].reverse().map(p=>p.join(',')).join(' ')}'/></clipPath>`:o.part==='b'?`<clipPath id='h'><polygon points='${tp} ${TW},${TH} 0,${TH}'/></clipPath>`:'';
+  const cp=clip?` clip-path='url(#h)'`:'';
+  const murl=inner=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${TW} ${TH}' preserveAspectRatio='none'><defs>${clip}</defs><g${cp}>${inner}</g></svg>`)}")`;
+  const vars=`--hlh:${(TH/vb[3]*100).toFixed(3)}%;--tk-mark:${murl(TMARK)};--tk-shape:${murl(`<path fill-rule='evenodd' d='${TSHAPE} M${QRB.x+2},${QRB.y+2} h${QRB.s-4} v${QRB.s-4} h-${QRB.s-4} Z'/>`)};aspect-ratio:${vb[2]}/${vb[3]}`;
+  return `<div class="htk h${o.part}${o.still?' still':''}${o.anim?' anim':''}" style="${esc(vars)}"><svg class="ticket${o.anim?' anim':''}" viewBox="${vb.join(' ')}" role="img" aria-label="${esc(label)}">${defs}${svgBody}</svg><i class="hl silver"></i><i class="hl streak"></i><i class="hl grain"></i><i class="hl foil"></i><i class="hl glit"></i><i class="hl glare"></i></div>`;
+}
+
+
+/* ---------- gate QR: each half holds half of one real QR code ("HALF TICKET No.xxxx ADMIT 2") ---------- */
+const QRDATA={"3184":["1fc09c7f","105b7e41","1746d05d","174eee5d","175d4c5d","10478b41","1fd5557f","000ade00","154e6112","01946f82","13438193","18bc2aea","19481dc2","1516b8ea","07d37597","022adb40","0eed6c7d","0ca66cc2","13648db7","09b52ac2","12f917f4","0016b91e","1fcb775f","1046db11","175365f4","174860a8","175849b9","1040e192","1fd75187"],"5520":["1fca9c7f","105e7e41","174bd05d","1749ee5d","175a4c5d","10458b41","1fd5557f","0002de00","15426112","1d306f82","0bd88193","051b2aea","14db1dc2","0fb9b8ea","09747597","03beda40","03eb6c7d","029b6cc2","166c8db7","0d8228c2","107c15f4","0012b91e","1fce775f","104adb11","175a65f4","1745e0a8","17584bb9","1045a112","1fdc91c7"],"0427":["1fc89c7f","10547e41","1744d05d","1744ee5d","175b4c5d","10418b41","1fd5557f","000fde00","15436112","11266f82","13428193","08932aea","1ec41dc2","17b2b8ea","1d467497","028bd940","136a6c7d","038b6cc2","17748db7","0daf28c2","164015f4","001ab91e","1fc6775f","1044db11","175b65f4","1744e2a8","17530bb9","104ca192","1fd25147"],"7713":["1fdb367f","1042d441","17537a5d","1744445d","1746e65d","10502141","1fd5557f","00007400","146fcb25","1badc528","065c2b39","180b8040","1aefb768","19b21240","11fade3d","1f2e72ea","0469c6d7","0a02c668","1c62261d","06a78068","1e57bffe","001c1314","1fdbdd55","1049711b","1743cffe","174fcb02","1752a113","104dcbb8","1fddfb2d"],"2069":["1fd4367f","1041d441","17587a5d","1740445d","1746e65d","10572141","1fd5557f","000e7400","1466cb25","0f21c528","1ad22b39","19af8040","0bf4b768","04281240","116ade3d","1c8870ea","0ec9c4d7","03a6c668","1f6d271d","00848368","1ad5bffe","001c1314","1fdfdd55","1042711b","174ccffe","174ec802","1753e313","10498b38","1fdefbad"],"9045":["1fd3367f","1047d441","17577a5d","1741445d","1745e65d","105c2141","1fd5557f","000d7400","1467cb25","1db6c528","14fd2b39","0a1b8040","14e9b768","1ca41240","1d47de3d","13a671ea","1877c6d7","0439c668","1ffd271d","051d8168","1bdebffe","00191314","1fdfdd55","1042711b","1748cffe","1742c802","17576313","104ecb78","1fd47b6d"]};
+const QN=29,QQ=4,QS=QN+QQ*2,QCUT=QQ+15;
+function qrModules(){const code=pairCode(),rows=(QRDATA[code]||QRDATA['0427']).map(h=>parseInt(h,16).toString(2).padStart(QN,'0'));
+  let d='';rows.forEach((r,y)=>{[...r].forEach((b,x)=>{if(b==='1')d+=`M${x} ${y}h1v1h-1z`;});});return d;}
+
+/* home hero: the joined ticket, a hair apart at the tear */
+setTimeout(()=>{const h=$('heroTk');if(h)h.innerHTML=keptTicket(false);},0);
+
+/* hologram light: one pointer/tilt source drives every ticket on screen */
+document.documentElement.style.setProperty('--tk-noise',`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .55  0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(#n)'/></svg>")}")`);
+const HOLO={active:false,t0:performance.now(),reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
+function holoSet(px,py){const r=document.documentElement.style;
+  r.setProperty('--mx',(px*100).toFixed(1)+'%');r.setProperty('--my',(py*100).toFixed(1)+'%');
+  r.setProperty('--ry',((px-.5)*22).toFixed(2)+'deg');r.setProperty('--rx',((.5-py)*22).toFixed(2)+'deg');
+  r.setProperty('--h',((px*.6+py*.4)*100).toFixed(1));}
+(function idle(t){if(!HOLO.active&&!HOLO.reduce){const k=(t-HOLO.t0)/2600;holoSet(.5+Math.sin(k)*.32,.5+Math.cos(k*.8)*.22);}requestAnimationFrame(idle);})(performance.now());
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.htk');if(!el){if(HOLO.active&&!HOLO.gyro){HOLO.active=false;HOLO.t0=performance.now();}return;}
+  const b=el.getBoundingClientRect();HOLO.active=true;holoSet(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height)));});
+function holoTilt(e){if(e.gamma==null)return;HOLO.active=true;HOLO.gyro=true;holoSet(Math.min(1,Math.max(0,.5+e.gamma/50)),Math.min(1,Math.max(0,.5+(e.beta-45)/50)));}
+async function holoGyro(btn){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return;}
+  window.addEventListener('deviceorientation',holoTilt);btn.textContent='기울이기 켜짐';btn.disabled=true;}catch(err){btn.textContent='이 기기에서는 기울이기를 쓸 수 없어요';btn.disabled=true;}}
+
+/* ticket machine: my half feeds out of the slit in short jerks, then comes to the front */
+function printTicket(){
+  const feed=$('tkFeed'),stage=$('tkStage');if(!feed||!stage)return;
+  feed.classList.remove('free');feed.classList.add('printing');
+  stage.getAnimations().forEach(a=>a.cancel());
+  if(HOLO.reduce){stage.style.transform='translateY(0)';feed.classList.remove('printing');feed.classList.add('free');return;}
+  stage.style.transform='translateY(-104%)';
+  const kf=[];let y=-104,o=0;const N=26;
+  for(let i=0;i<N;i++){const ny=-104+104*((i+1)/N);
+    kf.push({transform:`translate(${(Math.random()-.5)*.8}px,${y}%)`,offset:o});
+    o+=(1/N)*.55;kf.push({transform:`translate(${(Math.random()-.5)*.8}px,${ny}%)`,offset:Math.min(o,1)});
+    o+=(1/N)*.45;y=ny;}
+  kf.push({transform:'translate(0,0%)',offset:1});
+  const a=stage.animate(kf,{duration:3400,easing:'linear',fill:'forwards',delay:450});
+  a.onfinish=()=>{stage.style.transform='translateY(0)';a.cancel();setTimeout(()=>{feed.classList.remove('printing');feed.classList.add('free');},200);};
+}
+/* ---------- full-screen half + live pairing ---------- */
+let holding=false,room=null,peers=[],t0=0,raf=0;
+function drawHalf(){
+  const k=st.half;
+  $('hStage').className='hstage '+k; $('hStage').innerHTML=ticketSVG({part:k,still:true});
+  $('hFoot').className='hfoot'+(k==='a'?' top':'');
+  $('hHow').textContent=k==='a'?'내 폰 아래쪽을 상대 폰 위쪽에 맞대고 두 사람이 함께 눌러 주세요.':'내 폰 위쪽을 상대 폰 아래쪽에 맞대고 두 사람이 함께 눌러 주세요.';
+  $('prg').style.stroke=COL[k];
+}
+const prg=$('prg');
+function setProg(v){prg.style.strokeDashoffset=String(364*(1-v));}
+function status(txt,near){const s=$('statusTxt');s.className='status'+(near?' near':'');s.innerHTML='<b></b>';s.appendChild(document.createTextNode(txt));}
+const S=p=>(p&&(p.presence||p.state||p.data))||p||{};
+const isMe=p=>p&&(p.you===true||p.self===true||p.me===true||p.isYou===true);
+const ROOM='half-ticket-demo';
+function other(){const want=st.half==='a'?'b':'a';return peers.find(p=>!isMe(p)&&S(p).room===ROOM&&S(p).half===want);}
+function tell(){if(!room)return;try{room.presence({room:ROOM,half:st.half,holding,merged:st.merged,t:Date.now()});}catch(e){}}
+function check(){
+  if(!$('v-half').classList.contains('on')||st.merged)return;
+  const o=other();
+  if(!room)status('지금은 실시간 연결이 꺼져 있어요. 혼자 합치기로 진행해 주세요.',false);
+  else if(!o)status('나머지 반쪽을 찾는 중…',false);
+  else status(S(o).holding?'상대가 누르고 있어요':'나머지 반쪽이 가까이 있어요',true);
+  if(o&&holding&&(S(o).holding||S(o).merged))doMerge();
+}
+function joinRoom(){
+  check(); if(room){tell();return;}
+  if(!window.claude||!claude.use){check();return;}
+  claude.use('room').then(r=>{if(!r){check();return;}room=r.join?r.join(ROOM):r;
+    room.onPeers(list=>{peers=Array.isArray(list)?list:Object.values(list||{});check();});tell();check();}).catch(()=>check());
+}
+const hb=$('holdBtn');
+function start(e){e.preventDefault();if(st.merged)return;holding=true;t0=performance.now();tell();loop();check();}
+function stop(){if(!holding)return;holding=false;cancelAnimationFrame(raf);setProg(0);tell();check();}
+function loop(){const v=Math.min(1,(performance.now()-t0)/900);setProg(v);if(v>=1&&!other())status(room?'누르고 있어요. 상대를 기다리는 중…':'지금은 실시간 연결이 꺼져 있어요. 혼자 합치기로 진행해 주세요.',false);if(holding)raf=requestAnimationFrame(loop);}
+hb.addEventListener('pointerdown',start);
+['pointerup','pointercancel','pointerleave'].forEach(t=>hb.addEventListener(t,stop));
+hb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!holding)start(e);});
+hb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop();});
+$('soloBtn').onclick=()=>doMerge();
+$('closeHalf').onclick=()=>go('venue');
+function doMerge(){
+  if(st.merged&&vtab==='gate')return;
+  st.merged=true;st.solo=false;st.entered=false;delete $('tk').dataset.done;holding=false;cancelAnimationFrame(raf);tell();
+  try{navigator.vibrate&&navigator.vibrate([30,60,90]);}catch(e){}
+  vtab='gate'; go('venue');
+}
+
+/* second phone: B, straight to the platform */
+$('asB').onclick=()=>{
+  st.half='b'; st.picked=new Set(LINE_B); st.show=SHOWS.find(x=>x.id==='homecomings');
+  st.match={ok:true,code:'0427',shared:shareOf(LINE_A,LINE_B),songs:LINE_A}; st.day=9; vtab='meet'; go('venue');
+};
+
+/* ---------- routing ---------- */
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  const stepped=STEPS.some(s=>s.id===id);
+  $('sign').hidden=!stepped; if(stepped)drawSign(id);
+}
+function route(){
+  const h=location.hash.replace('#','');
+  holding=false;setProg(0);
+  if((h==='half-a'||h==='half-b')){st.half=h.slice(-1);show('half');drawHalf();joinRoom();return;}
+  const ok=STEPS.findIndex(s=>s.id===h);
+  if(ok<0){show('start');window.scrollTo(0,0);return;}
+  if(ok>reach()){go(STEPS[reach()].id);return;}
+  show(h); window.scrollTo(0,0);
+  if(h==='line')drawLine();
+  if(h==='shows')drawShows();
+  if(h==='match'){if(!st.match)runMatch();else{runMatchStatic();}}
+  if(h==='ticket')drawTicket();
+  if(h==='hints'){if(st.day<1)st.day=1;drawHints();} /* arriving here means the letter can be written now (D-3) */
+  if(h==='venue')drawVenue();
+  if(h==='book')drawBook();
+}
+function runMatchStatic(){ /* coming back: show the result without the scan */
+  const mine=[...st.picked];
+  $('pool').innerHTML=POOL.map(p=>({...p,n:shareOf(p.songs,mine).length})).map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n">${p.n}<small>교차역</small></span></li>`).join('');
+  $('scanBar').style.transition='none';$('scanBar').style.width='100%';showResult();
+}
+function go(h){const cur=location.hash.replace('#','');if(cur===h)route();else location.hash=h?'#'+h:'';if(!h&&!cur)route();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)go(b.dataset.go);});
+window.addEventListener('hashchange',route);
+new ResizeObserver(()=>{if($('v-half').classList.contains('on'))drawHalf();}).observe(document.body);
+route();
+}
+</script>
+</body>
+</html>
