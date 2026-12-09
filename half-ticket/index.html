@@ -371,6 +371,16 @@ p{margin:0 0 12px}
 .signal .cap{position:relative;font-size:14px;font-weight:700;margin-top:12px}
 @keyframes breathe{50%{opacity:.72}}
 .signal.live .sbg{animation:breathe 1.8s ease-in-out infinite}
+.signal{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.signal .fs-hint{position:relative;display:inline-block;margin-top:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.45);font-size:12px;font-weight:600}
+.signal .fs-exit{display:none}
+/* full screen signal: the whole phone becomes the sign so the other half can spot it from far away */
+.signal.full{position:fixed;inset:0;z-index:1000;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
+.signal.full .code{font-size:min(30vw,22dvh)}
+.signal.full .cap{font-size:18px;margin-top:18px}
+.signal.full .fs-hint{display:none}
+.signal.full .fs-exit{display:block;position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));font-size:13px;font-weight:600;opacity:.85}
+html.sigfull,html.sigfull body{overflow:hidden}
 .pair-row{display:flex;flex-direction:column;align-items:center;margin:8px 0 16px}
 .mini{width:46%;aspect-ratio:9/16;background:#16181c;border-radius:16px;padding:6px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .mini .mscreen{width:100%;height:100%;border-radius:11px;background:#000;display:flex;align-items:center;overflow:hidden}
@@ -447,7 +457,7 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 .htk .glare{mix-blend-mode:soft-light;background:radial-gradient(farthest-corner circle at var(--mx) var(--my),rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,transparent 55%)}
 .htk.anim .hl{animation:fade .5s ease .8s both}
 /* ticket machine on the "my half" screen */
-.machine{--cw:min(260px,66vw);position:relative;width:calc(var(--cw) + 100px);max-width:100%;margin:6px auto 0;padding:28px 0 16px;border-radius:22px;
+.machine{--cw:max(150px,min(260px,66vw,calc(100dvh - 482px)));position:relative;width:calc(var(--cw) + 100px);max-width:100%;margin:6px auto 0;padding:28px 0 16px;border-radius:22px;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,0) 2px 3px),
     linear-gradient(90deg,#8d9196 0%,#c9ccd0 18%,#e9ebed 38%,#b9bcc1 60%,#dfe1e4 80%,#9a9ea3 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.3),0 30px 60px rgba(0,0,0,.6)}
@@ -460,7 +470,10 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 .machine .tk-half{max-width:none;width:var(--cw)}
 .machine .feed.printing .htk{transform:none;transition:none;filter:none}
 .machine .feed .htk{transition:transform .12s ease-out,filter .4s ease}
-.tk-acts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tk-acts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:clamp(4px,1.2dvh,12px)}
+#v-ticket .stick{padding-top:clamp(10px,2.4dvh,26px)}
+#v-ticket main{padding:clamp(14px,2.8dvh,24px) 0 0}
+#v-ticket .lead{margin-bottom:clamp(8px,1.6dvh,20px)}
 .tk-acts .link{margin:0}
 
 /* entry QR printed on the ticket: a scan bar passes over it at the gate */
@@ -622,7 +635,7 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
   <div id="vFind" hidden>
     <h2>같은 신호를 켠 사람을 찾아요</h2>
     <p class="lead" id="platNote">화면을 높이 들어 주세요. 나머지 반쪽을 가진 사람의 화면에도 같은 신호가 떠 있어요.</p>
-    <div class="signal live" id="signal"><div class="sbg" id="sbg"></div><div><div class="code" id="sigCode">0427</div><div class="cap">이 신호를 찾아 주세요</div></div></div>
+    <div class="signal live" id="signal" role="button" tabindex="0" aria-label="신호를 전체 화면으로 켜기"><div class="sbg" id="sbg"></div><div><div class="code" id="sigCode">0427</div><div class="cap">이 신호를 찾아 주세요</div><div class="fs-hint">눌러서 전체 화면으로 켜기</div><div class="fs-exit">한 번 더 누르면 닫혀요</div></div></div>
     <button class="btn" style="margin-top:14px" data-tab="join">찾았어요, 폰을 맞댈게요</button>
     <button class="link" id="soloEntry">만나지 못했나요? 반쪽으로 입장하기</button>
   </div>
@@ -1043,6 +1056,19 @@ function drawHints(){
 $('dayBtn').onclick=()=>{const H=hintList();if(st.day>=H.length-1){st.day=H.length;vtab='meet';go('venue');return;}st.day++;drawHints();};
 
 /* ---------- 6 · platform ---------- */
+/* tap the signal to fill the whole screen (and keep the screen awake); tap again to close */
+let wakeLock=null;
+async function sigFull(on){
+  const el=$('signal');on=on??!el.classList.contains('full');
+  el.classList.toggle('full',on);document.documentElement.classList.toggle('sigfull',on);
+  el.setAttribute('aria-label',on?'전체 화면 신호 닫기':'신호를 전체 화면으로 켜기');
+  try{if(on){if(el.requestFullscreen&&!document.fullscreenElement)await el.requestFullscreen();}
+      else if(document.fullscreenElement)await document.exitFullscreen();}catch(e){}
+  try{if(on&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen');else if(!on&&wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}
+}
+$('signal').addEventListener('click',()=>sigFull());
+$('signal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sigFull();}if(e.key==='Escape')sigFull(false);});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('signal').classList.contains('full'))sigFull(false);});
 function signalBG(code){ /* same pattern on both phones: both line colours, striped by the pair number */
   const n=[...code].reduce((a,c)=>a+Number(c),0)%4+3;
   return `repeating-linear-gradient(135deg,${COL.a} 0 ${n*10}px,${COL.l3||COL.b} ${n*10}px ${n*20}px)`;
@@ -1288,7 +1314,7 @@ function show(id){
   const stepped=STEPS.some(s=>s.id===id);
   $('sign').hidden=!stepped; if(stepped)drawSign(id);
 }
-function route(){
+function route(){if($('signal').classList.contains('full'))sigFull(false);
   const h=location.hash.replace('#','');
   holding=false;setProg(0);
   if((h==='half-a'||h==='half-b')){st.half=h.slice(-1);show('half');drawHalf();joinRoom();return;}
