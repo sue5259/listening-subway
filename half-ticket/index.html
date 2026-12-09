@@ -78,7 +78,7 @@ p{margin:0 0 12px}
 
 /* start: an app home screen — hero ticket on a blue panel, a ticket-stub summary card, a slide-style start button */
 .home{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
-.home .home-hero{flex:1;display:flex;flex-direction:column;justify-content:center}
+.home .home-hero{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 .home-top{display:flex;justify-content:space-between;align-items:center;min-height:48px}
 .home-hero{position:relative;margin-top:6px;padding:24px 2px 20px;background:none}
 .hero-tk{width:50%;max-width:200px;margin:0 auto;transform:rotate(-7deg)}
@@ -131,9 +131,9 @@ p{margin:0 0 12px}
 /* home fits any phone height: the ticket and type shrink with the visible height so everything stays on one screen */
 .home-top{min-height:40px}
 .home-hero{margin-top:0;padding:clamp(4px,1.5dvh,24px) 2px clamp(4px,1.5dvh,20px)}
-.hero-tk{width:min(48%,190px,calc((100dvh - 460px) / 1.75));min-width:92px}
-.hero-txt{margin-top:clamp(26px,5.5dvh,60px)}
-.home-hero h1{font-size:clamp(32px,5dvh,44px)}
+.hero-tk{width:min(64%,252px,calc((100dvh - 400px) / 1.62));min-width:100px;max-width:none;margin:auto auto 0}
+.hero-txt{margin-top:clamp(26px,5dvh,52px)}
+.home-hero h1{font-size:clamp(28px,4.2dvh,36px)}
 .home-hero p{margin-top:clamp(4px,1dvh,10px);font-size:clamp(13px,1.75dvh,15px);line-height:1.45}
 .wroute{margin-top:clamp(10px,2dvh,22px);padding-top:clamp(10px,1.8dvh,18px)}
 .wroute li{font-size:11px;gap:6px}
