@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -214,7 +214,7 @@ p{margin:0 0 12px}
 
 /* transfer (matching) */
 .pool{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
-.cand{display:grid;grid-template-columns:64px 1fr 48px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;transition:border-color .3s,opacity .3s}
+.cand{display:grid;grid-template-columns:60px 1fr 62px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;transition:border-color .3s,opacity .3s}
 .cand .code{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .cand svg{display:block;width:100%;height:40px}
 .cand .n{text-align:right;font-weight:800;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
@@ -460,7 +460,7 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 .htk .glare{mix-blend-mode:soft-light;background:radial-gradient(farthest-corner circle at var(--mx) var(--my),rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,transparent 55%)}
 .htk.anim .hl{animation:fade .5s ease .8s both}
 /* ticket machine on the "my half" screen */
-.machine{--cw:max(150px,min(260px,66vw,calc(100dvh - 482px)));position:relative;width:calc(var(--cw) + 100px);max-width:100%;margin:6px auto 0;padding:28px 0 16px;border-radius:22px;
+.machine{--cw:max(150px,min(260px,66vw,calc(100dvh - 512px)));position:relative;width:calc(var(--cw) + 100px);max-width:100%;margin:6px auto 0;padding:28px 0 16px;border-radius:22px;
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.05) 1px 2px,rgba(255,255,255,0) 2px 3px),
     linear-gradient(90deg,#8d9196 0%,#c9ccd0 18%,#e9ebed 38%,#b9bcc1 60%,#dfe1e4 80%,#9a9ea3 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.3),0 30px 60px rgba(0,0,0,.6)}
@@ -566,42 +566,42 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 <!-- shared header for steps 1–7 -->
 <header class="sign" id="sign" hidden>
   <div class="col">
-    <div class="bar"><button type="button" class="brand gohome" data-go="" aria-label="Half Ticket 처음 화면으로"><svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><rect x="8" y="6.5" width="18" height="3" fill="#f2f3f5"/><circle cx="8" cy="8" r="6" fill="#000" stroke="#2f6bff" stroke-width="3"/><circle cx="26" cy="8" r="6" fill="#000" stroke="#ff7a1a" stroke-width="3"/></svg>HALF TICKET</button><span class="badge" id="sBadge">1/7</span></div>
-    <div class="sign-main"><div class="sign-name"><b id="sName">내 노선</b><small class="lab" id="sEn">My line</small></div></div>
-    <nav class="sign-nav" aria-label="이전역, 다음역"><button id="sPrev"></button><button id="sNext"></button></nav>
+    <div class="bar"><button type="button" class="brand gohome" data-go="" aria-label="Back to the Half Ticket home"><svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><rect x="8" y="6.5" width="18" height="3" fill="#f2f3f5"/><circle cx="8" cy="8" r="6" fill="#000" stroke="#2f6bff" stroke-width="3"/><circle cx="26" cy="8" r="6" fill="#000" stroke="#ff7a1a" stroke-width="3"/></svg>HALF TICKET</button><span class="badge" id="sBadge">1/7</span></div>
+    <div class="sign-main"><div class="sign-name"><b id="sName">My line</b><small class="lab" id="sEn">My line</small></div></div>
+    <nav class="sign-nav" aria-label="Previous and next station"><button id="sPrev"></button><button id="sNext"></button></nav>
     <div class="route"><ol id="route"></ol></div>
   </div>
 </header>
 
 <!-- 1 · my line -->
 <section class="view" id="v-line"><main><div class="col">
-  <h2>좋아하는 곡으로 노선을 만들어요</h2>
-  <p class="lead">고른 곡 하나하나가 내 노선의 역이 돼요. 다른 사람의 노선과 같은 역이 있으면 그곳이 교차역이에요.</p>
-  <div class="connect" role="group" aria-label="청취 기록 연결">
-    <button aria-pressed="true" data-src="ls">Listening Subway</button><button aria-pressed="false" data-src="self">직접 입력</button>
+  <h2>Build a line from songs you love</h2>
+  <p class="lead">Every song you pick becomes a station on your line. Where someone else’s line stops at the same song, that’s a crossing station.</p>
+  <div class="connect" role="group" aria-label="Connect listening records">
+    <button aria-pressed="true" data-src="ls">Listening Subway</button><button aria-pressed="false" data-src="self">Type songs</button>
   </div>
   <div class="upload" id="upload">
-    <label class="filebtn"><b>P1 기록 파일 불러오기</b><span>Listening Subway의 Export JSON 버튼으로 받은 파일을 골라 주세요</span><input type="file" id="lsFile" accept=".json,application/json"></label>
+    <label class="filebtn"><b>Load P1 records file</b><span>Choose the file you saved with Export JSON in Listening Subway</span><input type="file" id="lsFile" accept=".json,application/json"></label>
   </div>
-  <form class="addsong" id="addSong" autocomplete="off"><input id="addTitle" placeholder="곡 제목" aria-label="곡 제목" maxlength="60"><input id="addArtist" placeholder="가수" aria-label="가수" maxlength="40"><button type="submit">추가</button><p class="err" id="addErr" hidden></p></form>
-  <div class="myline" id="myline" aria-label="내 노선"></div>
+  <form class="addsong" id="addSong" autocomplete="off"><input id="addTitle" placeholder="Song title" aria-label="Song title" maxlength="60"><input id="addArtist" placeholder="Artist" aria-label="Artist" maxlength="40"><button type="submit">Add</button><p class="err" id="addErr" hidden></p></form>
+  <div class="myline" id="myline" aria-label="My line"></div>
   <p class="fine" id="srcNote"></p>
   <ul class="songs" id="songs"></ul>
-  <div class="stick"><button class="btn" id="lineNext">추천 공연 보러 가기</button></div>
+  <div class="stick"><button class="btn" id="lineNext">See recommended shows</button></div>
 </div></main></section>
 
 <!-- 2 · pick a show -->
 <section class="view" id="v-shows"><main><div class="col">
-  <h2>이번 달, 내 노선이 지나는 공연</h2>
-  <p class="lead">내 노선과 가까운 국내 공연을 추천해요. 노선에 있는 가수의 공연, 비슷한 가수의 공연, 같은 장르의 공연 순서예요. 반쪽 티켓은 공연 3일 전까지 신청할 수 있어요.</p>
+  <h2>Shows on my line this month</h2>
+  <p class="lead">Shows in Korea close to my line: first artists on my line, then similar artists, then the same genre. You can apply for a half ticket up to 3 days before the show.</p>
   <ul class="shows" id="showList"></ul>
-  <p class="fine" style="margin-top:16px">공연 정보는 12월 2일 기준 공개 일정이에요. 비슷한 가수와 장르 정보는 프로토타입용 예시이고, 실제 서비스에서는 Last.fm과 공연예술통합전산망(KOPIS) 데이터를 써요.</p>
+  <p class="fine" style="margin-top:16px">Show info is from public listings as of Dec 2. Similar artists and genres are examples for this prototype; the real service would use Last.fm and KOPIS data.</p>
 </div></main></section>
 
 <!-- 3 · transfer (matching) -->
 <section class="view" id="v-match"><main><div class="col">
-  <h2 id="mTitle">같은 공연을 고른 사람을 찾고 있어요</h2>
-  <p class="lead" id="mLead">이름이나 사진 없이 노선만 비교해요. 나와 교차역이 가장 많은 사람과 이어져요.</p>
+  <h2 id="mTitle">Looking for people who picked the same show</h2>
+  <p class="lead" id="mLead">Only lines are compared, no names or photos. You’re matched with the person whose line crosses yours the most.</p>
   <div class="scan" aria-hidden="true"><i id="scanBar"></i></div>
   <ul class="pool" id="pool"></ul>
   <div class="result" id="mResult"></div>
@@ -609,72 +609,72 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 
 <!-- 4 · my half -->
 <section class="view" id="v-ticket"><main><div class="col">
-  <h2>내 반쪽 티켓이 나왔어요</h2>
-  <p class="lead">나머지 반쪽은 나와 노선이 교차한 사람이 갖고 있어요. 공연 날 만나서 두 반쪽을 합쳐야 함께 입장할 수 있어요.</p>
+  <h2>Your half ticket is ready</h2>
+  <p class="lead">The other half belongs to the person whose line crossed yours. Meet on show day and join the two halves to enter together.</p>
   <div id="halfCard"></div>
   
-  <div class="stick"><button class="btn" data-go="hints">편지 쓰러 가기</button></div>
+  <div class="stick"><button class="btn" data-go="hints">Write a letter</button></div>
 </div></main></section>
 
 <!-- 5 · hints -->
 <section class="view" id="v-hints"><main><div class="col">
-  <h2>편지 한 통, 노래 한 곡</h2>
-  <p class="lead">공연 3일 전부터 편지를 쓸 수 있어요. 서로에게 딱 한 번, 짧은 편지와 추천하고 싶은 곡 하나를 남길 수 있어요. 두 편지는 공연 전날, 만날 곳과 함께 도착해요.</p>
+  <h2>One letter, one song</h2>
+  <p class="lead">You can write from 3 days before the show. Each of you leaves one short letter and one song you want to share. Both letters arrive the day before the show, along with the meeting spot.</p>
   <ol class="timeline" id="timeline"></ol>
   <div id="board"></div>
-  <div style="padding:4px 0 max(16px,env(safe-area-inset-bottom))"><button class="btn" id="dayBtn">하루 넘기기</button></div>
+  <div style="padding:4px 0 max(16px,env(safe-area-inset-bottom))"><button class="btn" id="dayBtn">Skip a day</button></div>
 </div></main></section>
 
 <!-- 6 · platform -->
 <section class="view" id="v-venue"><main><div class="col">
-  <div class="tabs" role="group" aria-label="플랫폼 단계" id="vTabs">
-    <button data-t="meet" aria-pressed="true">만날 곳</button><button data-t="find" aria-pressed="false">신호 켜기</button><button data-t="join" aria-pressed="false">폰 맞대기</button><button data-t="gate" aria-pressed="false">개찰구</button>
+  <div class="tabs" role="group" aria-label="Platform steps" id="vTabs">
+    <button data-t="meet" aria-pressed="true">Spot</button><button data-t="find" aria-pressed="false">Signal</button><button data-t="join" aria-pressed="false">Join phones</button><button data-t="gate" aria-pressed="false">Gate</button>
   </div>
   <div id="vMeet">
-    <h2>여기서 기다릴게요!</h2>
+    <h2>I’ll wait here!</h2>
     <div class="meet" id="meet"></div>
-    <button class="btn" style="margin-top:14px" data-tab="find">도착했어요, 신호 켜기</button>
+    <button class="btn" style="margin-top:14px" data-tab="find">I’m here — turn on the signal</button>
   </div>
   <div id="vFind" hidden>
-    <h2>같은 신호를 켠 사람을 찾아요</h2>
-    <p class="lead" id="platNote">화면을 높이 들어 주세요. 나머지 반쪽을 가진 사람의 화면에도 같은 신호가 떠 있어요.</p>
-    <div class="signal live" id="signal" role="button" tabindex="0" aria-label="신호를 전체 화면으로 켜기"><div class="sbg" id="sbg"></div><div><div class="code" id="sigCode">0427</div><div class="cap">이 신호를 찾아 주세요</div><div class="fs-hint">눌러서 전체 화면으로 켜기</div><div class="fs-exit">한 번 더 누르면 닫혀요</div></div></div>
-    <button class="btn" style="margin-top:14px" data-tab="join">찾았어요, 폰을 맞댈게요</button>
-    <button class="link" id="soloEntry">만나지 못했나요? 반쪽으로 입장하기</button>
+    <h2>Find the person showing the same signal</h2>
+    <p class="lead" id="platNote">Hold your screen up high. The person with the other half is showing the same signal.</p>
+    <div class="signal live" id="signal" role="button" tabindex="0" aria-label="Show the signal full screen"><div class="sbg" id="sbg"></div><div><div class="code" id="sigCode">0427</div><div class="cap">Look for this signal</div><div class="fs-hint">Tap for full screen</div><div class="fs-exit">Tap again to close</div></div></div>
+    <button class="btn" style="margin-top:14px" data-tab="join">Found them — join phones</button>
+    <button class="link" id="soloEntry">Couldn’t meet? Enter with your half</button>
   </div>
   <div id="vJoin" hidden>
-    <h2>두 폰을 위아래로 맞대요</h2>
-    <p class="lead">A 폰의 아래쪽과 B 폰의 위쪽을 절취선끼리 맞대고, 두 사람이 함께 버튼을 누르고 있으면 하나의 티켓이 돼요.</p>
+    <h2>Put the two phones end to end</h2>
+    <p class="lead">Line up the bottom of phone A with the top of phone B along the tear, and both press and hold the button to make one ticket.</p>
     <div class="pair-row" id="pairRow"><div class="mini"><div class="mscreen" id="miniA"></div></div><div class="mini"><div class="mscreen" id="miniB"></div></div></div>
-    <button class="btn" id="openHalf">내 반쪽을 전체 화면으로 열기</button>
-    <button class="ghost" id="demoJoin">한 화면에서 합치기</button>
+    <button class="btn" id="openHalf">Open my half full screen</button>
+    <button class="ghost" id="demoJoin">Join on one screen</button>
   </div>
   <div id="vGate" hidden>
-    <h2 id="gTitle">하나의 티켓이 됐어요</h2>
+    <h2 id="gTitle">It’s one ticket now</h2>
     <p class="lead" id="gLead"></p>
     <div class="tk" id="tk"></div>
-    <div id="gShared" hidden><p class="lab" style="margin:0">교차역</p><ul class="shared-list" id="gSharedList"></ul></div>
-    <div class="gate" id="gate"><div class="post l"></div><div class="post r"></div><div class="flap l"></div><div class="flap r"></div><div class="msg" id="gateMsg">티켓을 대 주세요<small>완성된 티켓 · 2명</small></div></div>
-    <button class="btn" id="gateBtn">개찰구 통과</button>
+    <div id="gShared" hidden><p class="lab" style="margin:0">Crossings</p><ul class="shared-list" id="gSharedList"></ul></div>
+    <div class="gate" id="gate"><div class="post l"></div><div class="post r"></div><div class="flap l"></div><div class="flap r"></div><div class="msg" id="gateMsg">Tap your ticket<small>Joined ticket · 2 people</small></div></div>
+    <button class="btn" id="gateBtn">Through the gate</button>
   </div>
 </div></main></section>
 
 <!-- 7 · ticket book -->
 <section class="view" id="v-book"><main><div class="col">
-  <h2>티켓북</h2>
-  <p class="lead">함께 완성한 티켓이 한 장으로 저장돼요. 두 반쪽이 맞물렸던 자리는 살짝 벌어진 채로 남아요. 연락처는 남지 않고, 둘이 같이 좋아한 곡과 주고받은 편지만 남아요.</p>
+  <h2>Ticket book</h2>
+  <p class="lead">The ticket you completed together is saved as one. A small gap stays where the two halves met. No contact details are kept, only the songs you both love and the letters you shared.</p>
   <div class="book" id="bookList"></div>
-  <button class="ghost" style="margin-top:22px" data-go="">처음으로</button>
+  <button class="ghost" style="margin-top:22px" data-go="">Back to start</button>
 </div></main></section>
 
 <!-- full-screen half for two real phones side by side -->
-<section class="view" id="v-half" aria-label="내 반쪽 티켓">
+<section class="view" id="v-half" aria-label="My half ticket">
   <div class="hstage" id="hStage"></div>
   <div class="hfoot" id="hFoot">
-    <p id="hHow">절취선끼리 맞대고 두 사람이 함께 눌러 주세요.</p>
-    <button class="hold" id="holdBtn" aria-describedby="statusTxt"><svg viewBox="0 0 124 124" aria-hidden="true"><circle class="trk" cx="62" cy="62" r="58"/><circle class="prg" id="prg" cx="62" cy="62" r="58"/></svg>함께<br>누르기</button>
-    <div class="status" id="statusTxt" role="status"><b></b>연결 중…</div>
-    <div class="hlinks"><button id="soloBtn">혼자 합치기</button><button id="closeHalf">닫기</button></div>
+    <p id="hHow">Line up the tear and both press together.</p>
+    <button class="hold" id="holdBtn" aria-describedby="statusTxt"><svg viewBox="0 0 124 124" aria-hidden="true"><circle class="trk" cx="62" cy="62" r="58"/><circle class="prg" id="prg" cx="62" cy="62" r="58"/></svg>Press<br>together</button>
+    <div class="status" id="statusTxt" role="status"><b></b>Connecting…</div>
+    <div class="hlinks"><button id="soloBtn">Join alone</button><button id="closeHalf">Close</button></div>
   </div>
 </section>
 
@@ -709,22 +709,23 @@ const MIN_X=2;
 /* real December 2026 shows in Seoul, public listings checked 2 Dec 2026 */
 const SRC={idg:'https://www.indiego.co.kr/schedule',dk:'https://duckcal.net/category/concert',jl:'https://j-live.kr/calendar/',kg:'https://kconcertguide.com/genre/%EB%82%B4%ED%95%9C/',mel:'https://ticket.melon.com/performance/index.htm?prodId=214216',mt:'https://ticket.melon.com/main/index.htm',rh:'https://x.com/rollinghall1995'};
 const SHOWS=[
- {id:'sds',artist:"Sunny Day Service",like:["Spitz"],d:'2026-12-03',t:'20:00',title:'Sunny Day Service TOUR 2026 in SEOUL',venue:'무신사 개러지',price:'₩88,000',tags:['J-pop','Indie','Rock'],src:'idg'},
- {id:'kanaboon',artist:"KANA-BOON",like:["Mrs. GREEN APPLE"],d:'2026-12-05',t:'18:00',title:'KANA-BOON 내한공연 CRITICAL HIT PARADE',venue:'YES24 라이브홀',tags:['J-rock','J-pop'],src:'dk'},
- {id:'khaki',artist:"Khaki",like:[],d:'2026-12-05',t:'19:00',title:'카키 Khaki ONE-MAN Live in Seoul',venue:'KT&G 상상마당 홍대 라이브홀',price:'₩88,000',tags:['J-pop'],src:'jl'},
- {id:'slowdive',artist:"Slowdive",like:[],d:'2026-12-08',t:'20:00',title:'Slowdive Live 2026 in Seoul',venue:'KBS 아레나',tags:['Indie','Shoegaze','Rock'],src:'dk'},
- {id:'benny',artist:"Benny Sings",like:["Frank Ocean", "Clairo"],d:'2026-12-12',title:'Benny Sings Live in Seoul',venue:'무신사 개러지',tags:['Pop','Soul','R&B','Indie'],src:'kg'},
- {id:'homecomings',artist:"Homecomings",like:["Aimyon", "Clairo"],d:'2026-12-13',t:'17:00',title:'Homecomings 내한공연',venue:'무신사 개러지',tags:['J-pop','Indie','Pop'],src:'dk'},
- {id:'yukiguni',artist:"雪国 Yukiguni",like:["ヨルシカ", "tuki."],d:'2026-12-17',t:'20:00',title:'雪国 Yukiguni “claras” in Seoul, with 유령서점',venue:'얼라이브홀',price:'₩66,000',tags:['J-rock','Indie'],src:'mel'},
- {id:'nee',artist:"NEE",like:["Kenshi Yonezu", "ヨルシカ"],d:'2026-12-18',t:'20:00',title:'NEE 1st Concert in Korea',venue:'KT&G 상상마당 홍대 라이브홀',price:'₩88,000',tags:['J-rock'],src:'jl'},
- {id:'cjw',artist:"천진우와 구토유발자들",like:[],d:'2026-12-19',title:'천진우와 구토유발자들 연말 단독공연',venue:'롤링홀',tags:['K-indie','Rock'],src:'mt'},
- {id:'ncis',artist:"Nothing's Carved In Stone",like:["Mrs. GREEN APPLE", "KANA-BOON"],d:'2026-12-20',t:'18:00',title:"Nothing's Carved In Stone ONE MAN LIVE",venue:'롤링홀',price:'₩88,000',tags:['J-rock'],src:'jl'},
- {id:'lbc',artist:"이병찬",like:[],d:'2026-12-27',t:'17:00',title:'이병찬 연말 단독 콘서트',venue:'롤링홀',tags:['K-pop','Ballad'],src:'rh'}];
-const DOWK=['일','월','화','수','목','금','토'];
+ {id:'sds',artist:"Sunny Day Service",like:["Spitz"],d:'2026-12-03',t:'20:00',title:'Sunny Day Service TOUR 2026 in SEOUL',venue:'Musinsa Garage',price:'₩88,000',tags:['J-pop','Indie','Rock'],src:'idg'},
+ {id:'kanaboon',artist:"KANA-BOON",like:["Mrs. GREEN APPLE"],d:'2026-12-05',t:'18:00',title:'KANA-BOON Live in Seoul CRITICAL HIT PARADE',venue:'YES24 Live Hall',tags:['J-rock','J-pop'],src:'dk'},
+ {id:'khaki',artist:"Khaki",like:[],d:'2026-12-05',t:'19:00',title:'Khaki ONE-MAN Live in Seoul',venue:'KT&G Sangsangmadang Hongdae Live Hall',price:'₩88,000',tags:['J-pop'],src:'jl'},
+ {id:'slowdive',artist:"Slowdive",like:[],d:'2026-12-08',t:'20:00',title:'Slowdive Live 2026 in Seoul',venue:'KBS Arena',tags:['Indie','Shoegaze','Rock'],src:'dk'},
+ {id:'benny',artist:"Benny Sings",like:["Frank Ocean", "Clairo"],d:'2026-12-12',title:'Benny Sings Live in Seoul',venue:'Musinsa Garage',tags:['Pop','Soul','R&B','Indie'],src:'kg'},
+ {id:'homecomings',artist:"Homecomings",like:["Aimyon", "Clairo"],d:'2026-12-13',t:'17:00',title:'Homecomings Live in Seoul',venue:'Musinsa Garage',tags:['J-pop','Indie','Pop'],src:'dk'},
+ {id:'yukiguni',artist:"雪国 Yukiguni",like:["ヨルシカ", "tuki."],d:'2026-12-17',t:'20:00',title:'雪国 Yukiguni “claras” in Seoul, with Ghost Bookstore',venue:'Alive Hall',price:'₩66,000',tags:['J-rock','Indie'],src:'mel'},
+ {id:'nee',artist:"NEE",like:["Kenshi Yonezu", "ヨルシカ"],d:'2026-12-18',t:'20:00',title:'NEE 1st Concert in Korea',venue:'KT&G Sangsangmadang Hongdae Live Hall',price:'₩88,000',tags:['J-rock'],src:'jl'},
+ {id:'cjw',artist:"Cheon Jinwoo & the Vomit Inducers",like:[],d:'2026-12-19',title:'Cheon Jinwoo & the Vomit Inducers Year-End Show',venue:'Rolling Hall',tags:['K-indie','Rock'],src:'mt'},
+ {id:'ncis',artist:"Nothing's Carved In Stone",like:["Mrs. GREEN APPLE", "KANA-BOON"],d:'2026-12-20',t:'18:00',title:"Nothing's Carved In Stone ONE MAN LIVE",venue:'Rolling Hall',price:'₩88,000',tags:['J-rock'],src:'jl'},
+ {id:'lbc',artist:"Lee Byeongchan",like:[],d:'2026-12-27',t:'17:00',title:'Lee Byeongchan Year-End Concert',venue:'Rolling Hall',tags:['K-pop','Ballad'],src:'rh'}];
+const DOWK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})();
 const daysTo=s=>Math.round((dt(s.d)-TODAY)/864e5);
-const md=x=>`${x.getMonth()+1}월 ${x.getDate()}일 (${DOWK[x.getDay()]})`;
+const md=x=>`${DOWK[x.getDay()]}, ${MONS[x.getMonth()]} ${x.getDate()}`;
 const whenK=s=>`${md(dt(s.d))}${s.t?' '+s.t:''} · ${s.venue}`;
 
 /* ---------- state ---------- */
@@ -734,13 +735,13 @@ const shareOf=(a,b)=>a.filter(t=>b.includes(t));
 
 /* ---------- stations (steps) ---------- */
 const STEPS=[
- {id:'line',ko:'노선 그리기',en:'My line'},
- {id:'shows',ko:'공연 찾기',en:'Pick a show'},
- {id:'match',ko:'동행 찾기',en:'Crossing'},
- {id:'ticket',ko:'반쪽 티켓',en:'My half'},
- {id:'hints',ko:'편지 쓰기',en:'Letter'},
- {id:'venue',ko:'함께 입장',en:'Platform'},
- {id:'book',ko:'티켓북',en:'Ticket book'}];
+ {id:'line',ko:'My line',en:'My line'},
+ {id:'shows',ko:'Find a show',en:'Find a show'},
+ {id:'match',ko:'Find a match',en:'Find a match'},
+ {id:'ticket',ko:'My half ticket',en:'My half ticket'},
+ {id:'hints',ko:'Write a letter',en:'Write a letter'},
+ {id:'venue',ko:'Enter together',en:'Enter together'},
+ {id:'book',ko:'Ticket book',en:'Ticket book'}];
 const reach=()=>{ /* how far the trip can go right now */
   if(!st.show)return 1; if(!st.match||!st.match.ok)return 2; return 6;};
 function drawSign(id){
@@ -750,7 +751,7 @@ function drawSign(id){
   $('sPrev').hidden=!p; if(p){$('sPrev').textContent='← '+p.ko;$('sPrev').onclick=()=>go(p.id);}
   const canNext=n&&i+1<=reach();
   $('sNext').hidden=!canNext; if(canNext){$('sNext').textContent=n.ko+' →';$('sNext').onclick=()=>go(n.id);}
-  $('route').innerHTML=STEPS.map((x,k)=>`<li class="${k<i?'done':k===i?'here':''}"><button aria-label="${x.ko}${k===i?' (현재 역)':''}" ${k>reach()?'disabled':''} data-go="${x.id}"></button></li>`).join('')+`<span class="fill" style="width:calc(${(i/(STEPS.length-1))*100}% - 14px)"></span>`;
+  $('route').innerHTML=STEPS.map((x,k)=>`<li class="${k<i?'done':k===i?'here':''}"><button aria-label="${x.ko}${k===i?' (current station)':''}" ${k>reach()?'disabled':''} data-go="${x.id}"></button></li>`).join('')+`<span class="fill" style="width:calc(${(i/(STEPS.length-1))*100}% - 14px)"></span>`;
 }
 
 /* ---------- 1 · my line ---------- */
@@ -760,7 +761,7 @@ function lineSVG(titles,color){
   const zones=G.map((g,i)=>`<text x="${44+(i+.5)*((W-88)/Math.max(1,G.length))}" y="20" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#555a63">${esc(g.toUpperCase())}</text>`).join('');
   const dots=titles.map((t,i)=>{const x=44+i*gap;const lab=t.length>10?t.slice(0,9)+'…':t;const up=i%2===1;
     return `<circle cx="${x}" cy="${y}" r="6" fill="#000" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${up?y-16:y+26}" text-anchor="middle" font-size="11" font-weight="700" fill="#f2f3f5" font-family="Archivo,Noto Sans KR,Noto Sans JP,sans-serif">${esc(lab)}</text>`;}).join('');
-  return `<svg viewBox="0 0 ${W} 110" width="${W}" height="110" role="img" aria-label="내 노선: ${n}개 역">${zones}<line x1="44" y1="${y}" x2="${44+gap*(n-1)}" y2="${y}" stroke="${color}" stroke-width="4"/>${dots}</svg>`;
+  return `<svg viewBox="0 0 ${W} 110" width="${W}" height="110" role="img" aria-label="My line: ${n} stations">${zones}<line x1="44" y1="${y}" x2="${44+gap*(n-1)}" y2="${y}" stroke="${color}" stroke-width="4"/>${dots}</svg>`;
 }
 function listView(){
   if(st.src==='ls')return st.ls.map(x=>({row:SONG[x.t],n:x.n}));
@@ -771,18 +772,18 @@ function drawLine(){
   /* phone layout: the song list itself is the line, top to bottom. Checked songs are stations on the blue line;
      an unchecked song sits beside it, and the line runs past without stopping. */
   const G=[...new Set(L.map(t=>(SONG[t]&&SONG[t][2])||'').filter(Boolean))];
-  $('myline').innerHTML=L.length?`<div class="lsum"><b>내 노선</b><span>역 ${L.length}개</span></div>${G.length?`<div class="lgen">${G.map(g=>`<em>${esc(g)}</em>`).join('')}</div>`:''}`
-    :'<p class="fine">곡을 넣으면 아래에 노선이 그려져요.</p>';
+  $('myline').innerHTML=L.length?`<div class="lsum"><b>My line</b><span>${L.length} stations</span></div>${G.length?`<div class="lgen">${G.map(g=>`<em>${esc(g)}</em>`).join('')}</div>`:''}`
+    :'<p class="fine">Add songs and your line is drawn below.</p>';
   const V=listView(), on=V.map(({row})=>st.picked.has(row[0])), first=on.indexOf(true), last=on.lastIndexOf(true);
   $('songs').innerHTML=V.map(({row:[t,a,g],n},i)=>{const c=[on[i]?'on':'off',first>-1&&i>first&&i<=last?'up':'',first>-1&&i>=first&&i<last?'dn':''].join(' ');
-    return `<li class="${c}"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · ${n}번 직접 고름`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
+    return `<li class="${c}"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · picked ${n} time${n>1?'s':''}`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
   const n=st.picked.size; const b=$('lineNext');
-  b.disabled=n<3; b.textContent=n<3?`3곡 이상 골라 주세요 (지금 ${n}곡)`:`추천 공연 보러 가기`;
+  b.disabled=n<3; b.textContent=n<3?`Pick at least 3 songs (now ${n})`:`See recommended shows`;
 }
 $('songs').addEventListener('change',e=>{const t=e.target.value;if(e.target.checked)st.picked.add(t);else st.picked.delete(t);st.match=null;drawLine();});
 const NOTE={
-  ls:()=>st.lsFile?`${st.lsFile}에서 내가 직접 고른 곡 ${st.ls.length}개를 불러왔어요. ${st.ls.length>10?'많이 고른 10곡을':'모두'} 노선에 넣었어요.`:'',
-  self:()=>st.self.length?`직접 넣은 곡 ${st.self.length}개예요. 체크를 풀면 노선에서 빠져요.`:'좋아하는 곡의 제목과 가수를 넣어 노선을 만들어요. 3곡 이상 넣어 주세요.'};
+  ls:()=>st.lsFile?`Loaded ${st.ls.length} songs I picked myself from ${st.lsFile}. ${st.ls.length>10?'The 10 I picked most are':'All of them are'} on my line.`:'',
+  self:()=>st.self.length?`${st.self.length} songs added by hand. Uncheck one to take it off the line.`:'Enter the title and artist of songs you love to build your line. Add at least 3.'};
 function setSrc(k,keep){
   st.src=k; document.querySelectorAll('.connect button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.src===k)));
   $('upload').classList.toggle('on',k==='ls'); $('addSong').classList.toggle('on',k==='self'); $('srcNote').textContent=NOTE[k]();
@@ -802,7 +803,7 @@ function loadRecords(text,name){
   if(!all.length)throw new Error('empty');
   st.ls=all; st.lsFile=name; setSrc('ls');
 }
-const BADREC='Listening Subway 기록 파일이 아니에요. P1의 Records 화면에서 Export JSON으로 받은 파일을 골라 주세요.';
+const BADREC='This isn’t a Listening Subway records file. Choose the file you saved with Export JSON on the P1 Records screen.';
 $('lsFile').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; if(!f)return;
   const rd=new FileReader();
@@ -811,11 +812,11 @@ $('lsFile').addEventListener('change',e=>{
 });
 $('addSong').addEventListener('submit',e=>{e.preventDefault();
   const t=$('addTitle').value.trim().replace(/\s+/g,' '),a=$('addArtist').value.trim().replace(/\s+/g,' '),err=$('addErr');
-  if(!t||!a){err.hidden=false;err.textContent='곡 제목과 가수를 모두 넣어 주세요.';return;}
+  if(!t||!a){err.hidden=false;err.textContent='Enter both the song title and the artist.';return;}
   const low=x=>x.toLowerCase();
   let row=CAT.find(r=>low(r[0])===low(t)&&(!r[1]||low(r[1])===low(a)))||CAT.find(r=>low(r[0])===low(t));
   if(!row){row=[t,a,''];CAT.push(row);SONG[t]=row;}
-  if(st.self.includes(row[0])){err.hidden=false;err.textContent='이미 넣은 곡이에요.';return;}
+  if(st.self.includes(row[0])){err.hidden=false;err.textContent='That song is already on your line.';return;}
   err.hidden=true;st.self.push(row[0]);st.picked.add(row[0]);st.match=null;
   $('addTitle').value='';$('addArtist').value='';$('addTitle').focus();
   $('srcNote').textContent=NOTE.self();drawLine();});
@@ -825,37 +826,37 @@ $('lineNext').onclick=()=>go('shows');
 /* ---------- 2 · shows ---------- */
 /* three ways a show can sit on my line, strongest first:
    1 the same artist is on my line · 2 people who play an artist on my line also play this one (example links) · 3 same genre */
-const TIER=['같은 아티스트','비슷한 아티스트','같은 장르'];
+const TIER=['Same artist','Similar artists','Same genre'];
 function why(s){
   const mine=[...st.picked].map(t=>SONG[t]).filter(Boolean);
   const arts=[...new Set(mine.map(r=>r[1]))], low=a=>String(a).toLowerCase();
   const same=arts.find(a=>low(a)===low(s.artist));
-  if(same)return {tier:0,score:9,text:`노선에 있는 가수 · ${same}`};
+  if(same)return {tier:0,score:9,text:`On my line · ${same}`};
   const near=(s.like||[]).filter(x=>arts.some(a=>low(a)===low(x)));
-  if(near.length)return {tier:1,score:near.length,text:`${near.join(', ')} 팬들이 함께 듣는 가수`};
+  if(near.length)return {tier:1,score:near.length,text:`Fans of ${near.join(', ')} listen to them too`};
   const hit=s.tags.map(g=>[g,mine.find(r=>low(r[2])===low(g))]).filter(x=>x[1]);
-  if(hit.length){const [g,r]=hit[0];return {tier:2,score:hit.length/s.tags.length,text:`${g} · 노선의 ${r[1]} 곡과 같은 장르`};}
-  return {tier:3,score:0,text:'내 노선과 겹치는 곳이 없어요'};
+  if(hit.length){const [g,r]=hit[0];return {tier:2,score:hit.length/s.tags.length,text:`${g} · same genre as ${r[1]} on my line`};}
+  return {tier:3,score:0,text:'Nothing overlaps with my line'};
 }
 function drawShows(){
   const L=SHOWS.filter(s=>daysTo(s)>=0).map(s=>[s,why(s)]).filter(x=>x[1].tier<3).sort((x,y)=>x[1].tier-y[1].tier||y[1].score-x[1].score||(x[0].d<y[0].d?-1:1));
   let last=-1;
   const none0=!L.some(x=>x[1].tier===0);
   $('showList').innerHTML=L.map(([s,w])=>{const x=dt(s.d),closed=daysTo(s)<3;
-    const head=w.tier!==last?`<li class="tierhead">${w.tier<3?`<span class="lab">${TIER[w.tier]}</span>`:'<span class="lab">그 밖의 이번 달 공연</span>'}</li>`:''; last=w.tier;
+    const head=w.tier!==last?`<li class="tierhead">${w.tier<3?`<span class="lab">${TIER[w.tier]}</span>`:'<span class="lab">Other shows this month</span>'}</li>`:''; last=w.tier;
     return `${head}<li><button class="show${w.tier===3?' far':''}" data-id="${s.id}" aria-pressed="${st.show===s}" ${closed?'disabled':''}>
-      <div class="sd">${x.getDate()}<small>${x.getMonth()+1}월 ${DOWK[x.getDay()]}</small></div>
-      <div><div class="st">${esc(s.title)}${closed?'<span class="closed">신청 마감</span>':''}</div><div class="sv">${esc(s.venue)}${s.t?' · '+s.t:''}</div>
+      <div class="sd">${x.getDate()}<small>${MONS[x.getMonth()]} ${DOWK[x.getDay()]}</small></div>
+      <div><div class="st">${esc(s.title)}${closed?'<span class="closed">Apply by</span>':''}</div><div class="sv">${esc(s.venue)}${s.t?' · '+s.t:''}</div>
       <div class="fit t${w.tier}">${w.tier<3?XM:''}<span>${esc(w.text)}</span></div></div></button></li>${st.show===s?'<li class="detail-row"><div class="detail box" id="detail"></div></li>':''}`;}).join('')
-    || '<li class="box">이번 달에는 내 노선과 이어지는 공연이 없어요. 노선에 곡을 더하면 다시 찾아볼게요.</li>';
-  if(L.length&&none0)$('showList').insertAdjacentHTML('afterbegin','<li class="tierhead"><span class="lab">같은 아티스트</span><p class="fine" style="margin:6px 0 0">노선에 있는 가수의 국내 공연은 이번 달에 없어요.</p></li>');
+    || '<li class="box">No shows connect to my line this month. Add songs and I’ll look again.</li>';
+  if(L.length&&none0)$('showList').insertAdjacentHTML('afterbegin','<li class="tierhead"><span class="lab">Same artist</span><p class="fine" style="margin:6px 0 0">No artist on my line plays in Korea this month.</p></li>');
   drawDetail();
 }
 function drawDetail(){
   const d=$('detail'), s=st.show; if(!s||!d)return;
   d.innerHTML=`<b style="font-size:18px">${esc(s.title)}</b><p class="fine" style="margin:6px 0 0;color:var(--ink)">${esc(why(s).text)}</p>
-   <dl style="margin-top:10px"><dt>날짜</dt><dd>${md(dt(s.d))}${s.t?' '+s.t:''}</dd><dt>장소</dt><dd>${esc(s.venue)}</dd>${s.price?`<dt>가격</dt><dd>${s.price} (1인)</dd>`:''}<dt>신청 마감</dt><dd>공연 3일 전</dd><dt>공연 정보</dt><dd><a href="${SRC[s.src]}" target="_blank" rel="noopener">공개 일정 보기</a></dd></dl>
-   <button class="btn blue" id="apply">반쪽 티켓 신청하기</button>`;
+   <dl style="margin-top:10px"><dt>Date</dt><dd>${md(dt(s.d))}${s.t?' '+s.t:''}</dd><dt>Venue</dt><dd>${esc(s.venue)}</dd>${s.price?`<dt>Price</dt><dd>${s.price} (per person)</dd>`:''}<dt>Apply by</dt><dd>3 days before the show</dd><dt>Show info</dt><dd><a href="${SRC[s.src]}" target="_blank" rel="noopener">See the public listing</a></dd></dl>
+   <button class="btn blue" id="apply">Apply for a half ticket</button>`;
   $('apply').onclick=()=>{st.mine={text:'',song:'',artist:'',sent:false};st.match=null;st.day=0;st.merged=false;st.entered=false;go('match');};
 }
 $('showList').addEventListener('click',e=>{const b=e.target.closest('.show');if(!b||b.disabled)return;st.show=SHOWS.find(s=>s.id===b.dataset.id);st.match=null;drawShows();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});});
@@ -891,9 +892,9 @@ function runMatch(){
   const C=POOL.map(p=>({...p,shared:shareOf(p.songs,mine)})).map(p=>({...p,n:p.shared.length}));
   const best=C.slice().sort((a,b)=>b.n-a.n)[0];
   st.match={ok:best.n>=MIN_X,code:best.code,shared:best.shared,songs:best.songs};
-  $('mTitle').textContent='같은 공연을 고른 사람을 찾고 있어요';
+  $('mTitle').textContent='Looking for people who picked the same show';
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('pool').innerHTML=C.map((p,i)=>`<li class="cand${still?'':' run'}" data-c="${p.code}" style="--row:${i}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${still?p.n:0}</em><small>교차역</small></span></li>`).join('');
+  $('pool').innerHTML=C.map((p,i)=>`<li class="cand${still?'':' run'}" data-c="${p.code}" style="--row:${i}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${still?p.n:0}</em><small>Crossings</small></span></li>`).join('');
   $('mResult').className='result'; $('scanBar').style.transition='none'; $('scanBar').style.width='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('scanBar').style.transition='';$('scanBar').style.width='100%';}));
   clearTimeout(scanT); tickStop();
@@ -905,16 +906,16 @@ function showResult(){
   document.querySelectorAll('.cand').forEach(li=>{li.classList.toggle('win',m.ok&&li.dataset.c===m.code);li.classList.toggle('out',!(m.ok&&li.dataset.c===m.code));});
   const r=$('mResult'); r.className='result on';
   if(m.ok){
-    $('mTitle').textContent=`No.${m.code}과 노선이 교차했어요`;
-    r.innerHTML=`<div class="box"><b>교차역 <span class="cnt" id="xCount">${m.shared.length}</span>개</b><p class="fine" style="margin:4px 0 12px">두 노선이 ${m.shared.length}개 역에서 만나요. 어떤 곡인지는 공연장에서 두 반쪽을 합칠 때 공개돼요.</p>
-      <ul class="xings">${m.shared.map((_,i)=>`<li style="--i:${i}">${XM}<span class="locked">교차역 ${i+1} · 티켓을 합치면 공개</span></li>`).join('')}</ul>
-      <button class="btn" id="toTicket">내 반쪽 티켓 받기</button></div>`;
+    $('mTitle').textContent=`Your line crossed No.${m.code}`;
+    r.innerHTML=`<div class="box"><b><span class="cnt" id="xCount">${m.shared.length}</span> crossing stations</b><p class="fine" style="margin:4px 0 12px">Your lines meet at ${m.shared.length} stations. The songs are revealed when you join the two halves at the venue.</p>
+      <ul class="xings">${m.shared.map((_,i)=>`<li style="--i:${i}">${XM}<span class="locked">Crossing ${i+1} · revealed when the halves join</span></li>`).join('')}</ul>
+      <button class="btn" id="toTicket">Get my half ticket</button></div>`;
     $('toTicket').onclick=()=>go('ticket');
     if(!r.dataset.static)countUp($('xCount'),m.shared.length);
   }else{
-    $('mTitle').textContent='아직 노선이 겹치는 사람이 없어요';
-    r.innerHTML=`<div class="box"><b>교차역이 ${MIN_X}개 이상인 사람이 아직 없어요</b><p class="fine" style="margin:4px 0 12px">공연 3일 전까지 새 신청자를 계속 찾아요. 그때까지 못 찾으면 일반 티켓으로 바꾸거나 환불받을 수 있어요.</p>
-      <button class="ghost" data-go="line">노선에 곡 더하기</button></div>`;
+    $('mTitle').textContent='No one’s line crosses yours yet';
+    r.innerHTML=`<div class="box"><b>No one has ${MIN_X} or more crossings yet</b><p class="fine" style="margin:4px 0 12px">We keep looking for new applicants until 3 days before the show. If no one turns up, you can switch to a regular ticket or get a refund.</p>
+      <button class="ghost" data-go="line">Add songs to my line</button></div>`;
   }
   drawSign('match');
 }
@@ -922,7 +923,7 @@ function showResult(){
 /* ---------- 4 · my half (placeholder) ---------- */
 function drawTicket(){
   $('halfCard').innerHTML=`<div class="machine"><div class="slot"><i></i></div><div class="feed" id="tkFeed"><div class="tstage" id="tkStage"><div class="tk-half ${st.half}">${ticketSVG({part:st.half})}</div></div></div></div>
-    <div class="tk-acts"><button class="link" id="reprint">다시 발권하기</button><button class="link" id="gyroBtn">휴대폰 기울여 홀로그램 보기</button></div>`;
+    <div class="tk-acts"><button class="link" id="reprint">Print again</button><button class="link" id="gyroBtn">Tilt your phone to see the hologram</button></div>`;
   $('reprint').onclick=printTicket;$('gyroBtn').onclick=e=>holoGyro(e.currentTarget);gyroLabel($('gyroBtn'));
   printTicket();
 }
@@ -930,58 +931,58 @@ function zig(k){const e=k==='a'?16:0;let d=`M${e},0`;for(let i=0;i<=10;i++){cons
 
 /* ---------- 5 · message board ---------- */
 /* the meeting spot: a fixed, easy-to-find point at the venue, and a window that closes 30 minutes before the show */
-const SPOT='정문 입구 오른쪽, 첫 번째 기둥 앞';
+const SPOT='At the first pillar, right of the main entrance';
 const venueOf=()=>((st.show||SHOWS.find(x=>x.id==='homecomings')).venue).replace(/^KT&G /,'');
 const meetWin=()=>{const t=(st.show&&st.show.t)||'19:00',[h,m]=t.split(':').map(Number),f=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`,e=h*60+m;return [f(e-60),f(e-30)];};
 /* example map of the spot: the venue front, the entrance, a row of pillars, and a pin on the first one right of the door */
 function meetMap(venue){
   /* blueprint-style street map: dotted blocks, white-edged streets, a white ring on the spot */
-  const street=/무신사 개러지/.test(venue)?'잔다리로':'공연장 앞 길';
+  const street=/Musinsa Garage/.test(venue)?'Janda-ri-ro':'Street in front of the venue';
   const R=[['M-10 34 L330 34',10],['M-10 158 L330 158',20],['M58 -10 L150 240',12],['M250 -10 L330 92',10],['M150 240 L330 196',10]];
   const roads=R.map(([d,w])=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w+4}"/>`).join('')+R.map(([d,w])=>`<path d="${d}" fill="none" stroke="#000" stroke-width="${w}"/>`).join('');
   const F='IBM Plex Mono,Pretendard,Noto Sans KR,monospace';
-  return `<div class="meetmap"><svg viewBox="0 12 320 208" role="img" aria-label="지도: ${esc(venue)} 정문 입구 오른쪽 첫 번째 기둥 앞에서 만나요">
+  return `<div class="meetmap"><svg viewBox="0 12 320 208" role="img" aria-label="Map: meet at ${esc(venue)}, at the first pillar right of the main entrance">
     <defs><pattern id="mmDots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#fff" opacity=".22"/></pattern></defs>
     <rect width="320" height="230" fill="#000"/><rect width="320" height="230" fill="url(#mmDots)"/>
     ${roads}
     <rect x="168" y="62" width="120" height="76" fill="#000" stroke="#fff" stroke-width="2"/>
     <text x="228" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif">${esc(venue)}</text>
     <rect x="196" y="134" width="22" height="8" fill="#fff"/>
-    <text x="207" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="${F}">정문</text>
+    <text x="207" y="128" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="${F}">Main entrance</text>
     <text x="56" y="162" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#fff" font-family="${F}">${esc(street)}</text>
     <circle class="pulse" cx="236" cy="146" r="10" fill="none" stroke="#2f6bff" stroke-width="2"/>
     <circle cx="236" cy="146" r="10" fill="#000" stroke="#2f6bff" stroke-width="4"/>
     <path d="M236 157 L236 180" stroke="#fff" stroke-width="1.5"/>
-    <text x="236" y="193" font-size="11" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif" text-anchor="middle" text-decoration="underline">첫 번째 기둥 앞</text>
+    <text x="236" y="193" font-size="11" font-weight="800" fill="#fff" font-family="Pretendard,Noto Sans KR,sans-serif" text-anchor="middle" text-decoration="underline">First pillar</text>
     <g transform="translate(28 200)"><path d="M0 -10 L5 4 L0 1 L-5 4 Z" fill="#fff"/><text x="0" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="${F}">N</text></g>
   </svg></div>`;
 }
-const PLATFORM_TXT=()=>`${venueOf()} ${SPOT}`;
+const PLATFORM_TXT=()=>`${venueOf()}, ${SPOT.charAt(0).toLowerCase()+SPOT.slice(1)}`;
 const MAXMSG=80;
 /* what the other half leaves (sample) */
-const THEIRS={a:{text:'공연 당일에 노란색 티셔츠를 입고 갈게요! 곧 만나요!',song:'Lucky Strike',artist:'Maroon 5'},
-              b:{text:'공연 당일에 노란색 티셔츠를 입고 갈게요! 곧 만나요!',song:'Lucky Strike',artist:'Maroon 5'}};
+const THEIRS={a:{text:'I’ll be wearing a yellow T-shirt on show day! See you soon!',song:'Lucky Strike',artist:'Maroon 5'},
+              b:{text:'I’ll be wearing a yellow T-shirt on show day! See you soon!',song:'Lucky Strike',artist:'Maroon 5'}};
 const CONTACT=/(\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{4})|(@\w)|(https?:|www\.)|(\S+@\S+\.\S+)|카톡|카카오|kakao|인스타|insta|오픈\s?채팅|텔레그램|telegram|디엠|\bdm\b|전화번호/i;
 st.mine={text:'',song:'',artist:'',sent:false}; let msgErr='';
 function hintList(){
   const s=st.show,x=dt(s.d);
   const day=n=>{const y=new Date(x);y.setDate(y.getDate()-n);return `${y.getMonth()+1}.${y.getDate()}`;};
   return [
-    {d:3,title:'편지 쓰기 시작',body:'편지 한 통과 추천곡 하나를 남길 수 있어요'},
-    {d:1,title:'편지 도착 · 만날 곳 공개',body:`두 편지가 함께 열리고, 만날 곳이 정해져요. ${PLATFORM_TXT()}, ${meetWin()[0]}~${meetWin()[1]}`},
-    {d:0,title:'공연 당일',body:'만날 곳에 도착하면 신호를 켜요'}].map(h=>({...h,date:day(h.d)}));
+    {d:3,title:'Letters open',body:'Leave one letter and one song'},
+    {d:1,title:'Letters arrive · meeting spot revealed',body:`Both letters open and the meeting spot is set. ${PLATFORM_TXT()}, ${meetWin()[0]}–${meetWin()[1]}`},
+    {d:0,title:'Show day',body:'Turn on the signal when you reach the spot'}].map(h=>({...h,date:day(h.d)}));
 }
 const songName=t=>SONG[t]?`${SONG[t][0]}`:t;
 function envHTML(o){ /* o: {label, from, to, m, state:'closed'|'open', lock} */
   const song=o.m.artist!=null?[o.m.song,o.m.artist]:(SONG[o.m.song]||[o.m.song,'']), date=hintList()[1].date;
   return `<div class="envcap"><span class="lab">${o.label}</span><span class="lab">${esc(o.from)}</span></div>
-  <div class="env ${o.state==='open'?'open':''}" role="button" tabindex="0" ${o.lock?'data-lock aria-disabled="true"':''} aria-label="${esc(o.from)}의 편지 ${o.lock?'(공연 전날 열려요)':'열기'}">
+  <div class="env ${o.state==='open'?'open':''}" role="button" tabindex="0" ${o.lock?'data-lock aria-disabled="true"':''} aria-label="Letter from ${esc(o.from)} ${o.lock?'(opens the day before the show)':'— open'}">
     <div class="body"><div class="back"></div>
       <div class="letter"><svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1.6,2.4 C12,1.1 27,2.6 41,1.7 C58,0.8 74,2.5 88,1.4 C93,1.1 97,2 98.5,2.6 C99.2,14 98.1,29 98.8,43 C99.4,60 98.3,77 98.9,90 C99.1,94 98.6,97 98.1,98.3 C84,99.2 69,97.8 53,98.8 C36,99.5 20,98 6,98.9 C3.5,99 2,98.5 1.2,97.9 C0.7,84 1.8,70 1.1,55 C0.5,39 1.7,23 0.9,9 C0.8,5.6 1.1,3.5 1.6,2.4 Z"/></svg>
         <div class="lhead"><span>To. ${esc(o.to)}</span><span>From. ${esc(o.from)}</span></div>
         <p class="hand">${o.lock?'':esc(o.m.text)}</p>
         <div class="lfoot"><span>D-1 · ${date}</span><span>HALF TICKET</span></div></div>
-      ${o.lock?'':`<div class="sticker" aria-label="추천곡 ${esc(song[0])}, ${esc(song[1])}"><div class="in"><b${[...song[0]].length>9?` style="font-size:${Math.max(15,Math.round(27*9/[...song[0]].length))}px;max-width:none"`:''}>${esc(song[0])}</b><span>${esc(song[1])} · 추천곡</span></div></div>`}
+      ${o.lock?'':`<div class="sticker" aria-label="Recommended song ${esc(song[0])}, ${esc(song[1])}"><div class="in"><b${[...song[0]].length>9?` style="font-size:${Math.max(15,Math.round(27*9/[...song[0]].length))}px;max-width:none"`:''}>${esc(song[0])}</b><span>${esc(song[1])} · recommended</span></div></div>`}
       <svg class="front" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polygon points="0,0 50,62 0,100" fill="#7fbae9"/>
         <polygon points="100,0 50,62 100,100" fill="#74b0e2"/>
@@ -990,7 +991,7 @@ function envHTML(o){ /* o: {label, from, to, m, state:'closed'|'open', lock} */
         <path d="M0,100 C17,83 33,65 41,53 Q50,40 59,53 C67,65 83,83 100,100" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       </svg><svg class="flap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L100,0 C87,25 72,48 62,64 Q50,88 38,64 C28,48 13,25 0,0 Z" fill="#80bbea"/><path d="M0,0 C13,25 28,48 38,64 Q50,88 62,64 C72,48 87,25 100,0" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
       <div class="addr">Half Ticket<br>LETTER<span class="gap"></span>To. ${esc(o.to)}<br>From. ${esc(o.from)} · D-1 ${date}</div></div></div>
-  <p class="envhint ${o.lock?'':'tap'}">${o.lock?'공연 전날 열려요':'눌러서 열어 보세요'}</p>`;
+  <p class="envhint ${o.lock?'':'tap'}">${o.lock?'Opens the day before the show':'Tap to open'}</p>`;
 }
 function envToggle(el){
   const hint=el.nextElementSibling;
@@ -998,38 +999,38 @@ function envToggle(el){
   const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!el.classList.contains('open')){
     el.classList.add('open'); hint.classList.remove('tap'); hint.textContent='';
-    clearTimeout(el._t); el._t=setTimeout(()=>{el.classList.add('read');hint.textContent='누르면 다시 봉투에 넣어요';},quick?0:1300);
+    clearTimeout(el._t); el._t=setTimeout(()=>{el.classList.add('read');hint.textContent='Tap to put it back in the envelope';},quick?0:1300);
     try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
   }else{
     clearTimeout(el._t); el.classList.remove('read');
-    el._t=setTimeout(()=>{el.classList.remove('open');hint.textContent='눌러서 열어 보세요';hint.classList.add('tap');},quick?0:450);
+    el._t=setTimeout(()=>{el.classList.remove('open');hint.textContent='Tap to open';hint.classList.add('tap');},quick?0:450);
   }
 }
 document.addEventListener('click',e=>{const el=e.target.closest('.env');if(el)envToggle(el);});
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.env');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();envToggle(el);}});
 const meName=()=>'Half '+st.half.toUpperCase(), themName=()=>'No.'+((st.match&&st.match.code)||'0427');
-function myEnv(state){return envHTML({label:'내가 쓴 편지',from:meName(),to:themName(),m:st.mine,state});}
-function theirEnv(lock){const other=st.half==='a'?THEIRS.a:THEIRS.b;return envHTML({label:lock?'상대의 편지':'도착한 편지',from:themName(),to:meName(),m:other,lock});}
+function myEnv(state){return envHTML({label:'My letter',from:meName(),to:themName(),m:st.mine,state});}
+function theirEnv(lock){const other=st.half==='a'?THEIRS.a:THEIRS.b;return envHTML({label:lock?'Their letter':'Letter received',from:themName(),to:meName(),m:other,lock});}
 function drawBoard(){
   const B=$('board'), open=st.day>=1, arrived=st.day>=2, other=st.half==='a'?THEIRS.a:THEIRS.b;
   if(!open){B.innerHTML='';return;}
   let h='';
   if(!st.mine.sent&&!arrived){
-    h+=`<div class="box compose"><label class="k" for="msg">상대에게 쓰는 편지</label>
-      <textarea id="msg" maxlength="${MAXMSG}" placeholder="공연을 기다리는 마음, 그날 입고 갈 옷 색, 좋아하는 자리…">${esc(st.mine.text)}</textarea>
+    h+=`<div class="box compose"><label class="k" for="msg">Letter to my match</label>
+      <textarea id="msg" maxlength="${MAXMSG}" placeholder="How you feel about the show, the colour you’ll wear, where you like to stand…">${esc(st.mine.text)}</textarea>
       <div class="cnt"><span class="err" id="msgErr" role="alert">${esc(msgErr)}</span><span id="msgCnt">${st.mine.text.length}/${MAXMSG}</span></div>
-      <div class="k" style="font-size:13px;font-weight:700;margin:0 0 6px">추천하고 싶은 곡 하나</div>
-      <div class="recsong"><input id="recTitle" placeholder="곡 제목" aria-label="추천곡 제목" maxlength="60" value="${esc(st.mine.song)}"><input id="recArtist" placeholder="가수" aria-label="추천곡 가수" maxlength="40" value="${esc(st.mine.artist||'')}"></div>
-      <p class="fine">이름, 연락처, SNS 계정은 보낼 수 없어요. 한 번 보내면 고칠 수 없어요.</p>
-      <button class="btn blue" id="sendMsg">편지 보내기</button></div>`;
+      <div class="k" style="font-size:13px;font-weight:700;margin:0 0 6px">One song to share</div>
+      <div class="recsong"><input id="recTitle" placeholder="Song title" aria-label="Recommended song title" maxlength="60" value="${esc(st.mine.song)}"><input id="recArtist" placeholder="Artist" aria-label="Recommended song artist" maxlength="40" value="${esc(st.mine.artist||'')}"></div>
+      <p class="fine">Names, contact details and social accounts can’t be sent. Once sent, it can’t be changed.</p>
+      <button class="btn blue" id="sendMsg">Send letter</button></div>`;
   }else if(arrived){ /* reading theirs: only their envelope on the board */ }
   else if(st.mine.sent){h+=myEnv(st.justSent?'open':'closed');}
 
   if(arrived)h+=theirEnv(false); /* their letter appears only on D-1 */
   B.innerHTML=h;
   if(st.justSent){ /* the letter you just wrote goes into its envelope and is sealed */
-    st.justSent=false; const el=B.querySelector('.env'), hint=el.nextElementSibling; hint.classList.remove('tap'); hint.textContent='봉투에 넣는 중…';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('open');setTimeout(()=>{hint.textContent='전송됐어요. 상대방이 공연 전날 확인할 수 있어요.';},1300);}));
+    st.justSent=false; const el=B.querySelector('.env'), hint=el.nextElementSibling; hint.classList.remove('tap'); hint.textContent='Sealing the envelope…';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('open');setTimeout(()=>{hint.textContent='Sent. Your match can read it the day before the show.';},1300);}));
   }
   if($('msg')){
     $('msg').addEventListener('input',e=>{st.mine.text=e.target.value;$('msgCnt').textContent=`${st.mine.text.length}/${MAXMSG}`;if(msgErr){msgErr='';$('msgErr').textContent='';}});
@@ -1037,10 +1038,10 @@ function drawBoard(){
     $('recTitle').addEventListener('input',recIn);$('recArtist').addEventListener('input',recIn);
     $('sendMsg').onclick=()=>{
       const t=st.mine.text.trim();
-      if(!t)msgErr='편지를 한 줄 이상 써 주세요.';
-      else if(CONTACT.test(t))msgErr='연락처나 SNS 계정은 보낼 수 없어요. 공연장에서 만나요.';
-      else if(!st.mine.song.trim()||!(st.mine.artist||'').trim())msgErr='추천하고 싶은 곡의 제목과 가수를 넣어 주세요.';
-      else if(CONTACT.test(st.mine.song)||CONTACT.test(st.mine.artist))msgErr='곡 칸에도 연락처나 SNS 계정은 넣을 수 없어요.';
+      if(!t)msgErr='Write at least one line.';
+      else if(CONTACT.test(t))msgErr='Contact details or social accounts can’t be sent. Meet at the venue.';
+      else if(!st.mine.song.trim()||!(st.mine.artist||'').trim())msgErr='Enter the title and artist of the song you want to share.';
+      else if(CONTACT.test(st.mine.song)||CONTACT.test(st.mine.artist))msgErr='Contact details or social accounts can’t go in the song fields either.';
       else{msgErr='';st.mine.text=t;st.mine.song=st.mine.song.trim().replace(/\s+/g,' ');st.mine.artist=st.mine.artist.trim().replace(/\s+/g,' ');st.mine.sent=true;st.justSent=true;}
       if(msgErr){drawBoard();$('msg').focus();}else drawHints();
     };
@@ -1049,11 +1050,11 @@ function drawBoard(){
 function drawHints(){
   const H=hintList();
   $('timeline').innerHTML=H.map((h,i)=>{const open=i<st.day,now=i===st.day-1;
-    return `<li class="${open?'open':''} ${now?'now':''}"><div class="d">${h.d?'D-'+h.d:'D-DAY'}<small>${h.date}</small></div><span class="dot"><i></i></span><div><b>${esc(h.title)}</b><span>${open?esc(h.body):'아직 열리지 않았어요'}</span></div></li>`;}).join('');
+    return `<li class="${open?'open':''} ${now?'now':''}"><div class="d">${h.d?'D-'+h.d:'D-DAY'}<small>${h.date}</small></div><span class="dot"><i></i></span><div><b>${esc(h.title)}</b><span>${open?esc(h.body):'Not open yet'}</span></div></li>`;}).join('');
   drawBoard();
   const done=st.day>=H.length-1; const b=$('dayBtn'); /* after the letters arrive (D-1), the next stop is the show itself */
   b.hidden=st.day===1&&!st.mine.sent; /* while writing, the only way on is to send */
-  b.textContent=done?'공연 날, 만나러 가기':st.day===0?'D-3로 넘기기':'도착한 편지 확인하기';
+  b.textContent=done?'Show day — go meet':st.day===0?'Skip to D-3':'Read the letter that arrived';
   b.className='btn'+(done?' blue':'');
 }
 $('dayBtn').onclick=()=>{const H=hintList();if(st.day>=H.length-1){st.day=H.length;vtab='meet';go('venue');return;}st.day++;drawHints();};
@@ -1064,7 +1065,7 @@ let wakeLock=null;
 async function sigFull(on){
   const el=$('signal');on=on??!el.classList.contains('full');
   el.classList.toggle('full',on);document.documentElement.classList.toggle('sigfull',on);
-  el.setAttribute('aria-label',on?'전체 화면 신호 닫기':'신호를 전체 화면으로 켜기');
+  el.setAttribute('aria-label',on?'Close the full screen signal':'Show the signal full screen');
   try{if(on){if(el.requestFullscreen&&!document.fullscreenElement)await el.requestFullscreen();}
       else if(document.fullscreenElement)await document.exitFullscreen();}catch(e){}
   try{if(on&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen');else if(!on&&wakeLock){wakeLock.release();wakeLock=null;}}catch(e){}
@@ -1082,9 +1083,9 @@ function drawVenue(){
   $('sigCode').textContent=m.code;
   $('sbg').style.background=signalBG(m.code);
   {const s=st.show||SHOWS.find(x=>x.id==='homecomings'),[a,b]=meetWin();
-   $('meet').innerHTML=`<p class="k">만날 곳</p><b class="where">${esc(venueOf())}</b><p class="spot">${esc(SPOT)}</p>${meetMap(venueOf())}
-     <dl><div><dt>만날 시간</dt><dd>${md(dt(s.d))} ${a} ~ ${b}</dd></div><div><dt>공연 시작</dt><dd>${s.t||'19:00'}</dd></div></dl>
-     <p class="fine" style="margin:10px 0 0">${b}까지 만나지 못하면 각자 반쪽으로 입장해요.</p>`;}
+   $('meet').innerHTML=`<p class="k">Meeting spot</p><b class="where">${esc(venueOf())}</b><p class="spot">${esc(SPOT)}</p>${meetMap(venueOf())}
+     <dl><div><dt>Meet between</dt><dd>${md(dt(s.d))} ${a} ~ ${b}</dd></div><div><dt>Show starts</dt><dd>${s.t||'19:00'}</dd></div></dl>
+     <p class="fine" style="margin:10px 0 0">If you haven't met by ${b}, each of you enters with your own half.</p>`;}
   ['meet','find','join','gate'].forEach(t=>{$('v'+t[0].toUpperCase()+t.slice(1)).hidden=t!==vtab;});
   document.querySelectorAll('#vTabs button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.t===vtab));b.disabled=b.dataset.t==='gate'&&!st.merged&&!st.solo;});
   if(vtab==='join'){$('miniA').innerHTML=ticketSVG({part:'a',still:true});$('miniB').innerHTML=ticketSVG({part:'b',still:true});$('pairRow').classList.remove('join');}
@@ -1102,10 +1103,10 @@ function drawGate(){
   if(st.merged){if(!$('tk').dataset.done){$('tk').dataset.done='1';
     if(HOLO.reduce){$('tk').innerHTML=ticketSVG({part:'both',merged:true});}
     else{$('tk').innerHTML=`<div class="mergeanim"><div class="ma a">${ticketSVG({part:'a',still:true})}</div><div class="ma b">${ticketSVG({part:'b',still:true})}</div></div>`;
-      setTimeout(()=>{if(st.merged&&!st.entered&&$('tk').querySelector('.mergeanim'))$('tk').innerHTML=ticketSVG({part:'both',merged:true});},950);}}$('tk').hidden=false;$('gTitle').textContent='하나의 티켓이 됐어요';const sh=(st.match&&st.match.shared)||[];$('gSharedList').innerHTML=sh.map(t=>`<li>${XM}<div><b>${esc(SONG[t]?SONG[t][0]:t)}</b><span>${esc(SONG[t]?SONG[t][1]:'')}</span></div></li>`).join('');$('gShared').hidden=!sh.length;$('gLead').textContent='취향이 교차한 두 사람이 이 티켓 한 장으로 라이브 콘서트를 함께 즐기러 가요. 둘이 같이 좋아하는 곡도 이제 공개됐어요.';}
-  else{$('gShared').hidden=true;$('tk').hidden=false;$('tk').innerHTML=`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;$('gTitle').textContent='반쪽으로 입장해요';$('gLead').textContent='공연 시작 30분 전까지 만나지 못했어요. 이번에는 내 반쪽만으로 입장할 수 있어요.';}
-  $('gateMsg').innerHTML=st.entered?`입장했어요<small>${st.merged?'완성된 티켓 · 2명':'반쪽 티켓 · 1명'}</small>`:`티켓을 대 주세요<small>${st.merged?'완성된 티켓 · 2명':'반쪽 티켓 · 1명'}</small>`;
-  $('gateBtn').textContent=st.entered?'티켓북 확인하기':'개찰구 통과';
+      setTimeout(()=>{if(st.merged&&!st.entered&&$('tk').querySelector('.mergeanim'))$('tk').innerHTML=ticketSVG({part:'both',merged:true});},950);}}$('tk').hidden=false;$('gTitle').textContent='It’s one ticket now';const sh=(st.match&&st.match.shared)||[];$('gSharedList').innerHTML=sh.map(t=>`<li>${XM}<div><b>${esc(SONG[t]?SONG[t][0]:t)}</b><span>${esc(SONG[t]?SONG[t][1]:'')}</span></div></li>`).join('');$('gShared').hidden=!sh.length;$('gLead').textContent='Two people whose taste crossed go to the concert together on this one ticket. The songs you both love are revealed now.';}
+  else{$('gShared').hidden=true;$('tk').hidden=false;$('tk').innerHTML=`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;$('gTitle').textContent='Entering with your half';$('gLead').textContent='You didn’t meet by 30 minutes before the show. This time you can enter with your half alone.';}
+  $('gateMsg').innerHTML=st.entered?`You’re in<small>${st.merged?'Joined ticket · 2 people':'Half ticket · 1 person'}</small>`:`Tap your ticket<small>${st.merged?'Joined ticket · 2 people':'Half ticket · 1 person'}</small>`;
+  $('gateBtn').textContent=st.entered?'Open the ticket book':'Through the gate';
 }
 $('gateBtn').onclick=()=>{if(st.entered){go('book');return;}
   const tk=$('tk').querySelector('.htk'),btn=$('gateBtn');if(btn.dataset.busy)return;btn.dataset.busy='1';tk&&tk.classList.add('scanning');
@@ -1118,15 +1119,15 @@ function gatePass(){st.entered=true;try{navigator.vibrate&&navigator.vibrate(40)
 function drawBook(){
   const s=st.show,m=st.match;
   const tk=st.merged?keptTicket(st.entered):`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;
-  const now=s&&m?`<div class="box">${tk}<p class="fine" style="margin:12px 0 0;color:var(--ink)">${md(dt(s.d))} · ${esc(s.venue)} · ${st.merged?`No.${m.code}과 함께 완성한 티켓`:'혼자 입장한 반쪽'}</p>
-    <p class="lab" style="margin:16px 0 0">교차역</p><ul class="shared-list">${m.shared.map(t=>`<li>${XM}<div><b>${esc(SONG[t][0])}</b><span>${esc(SONG[t][1])}</span></div></li>`).join('')}</ul>
-    ${st.day>=2?`<p class="lab" style="margin:18px 0 0">편지</p>${st.mine.sent?myEnv('closed'):''}${theirEnv(false)}`:''}</div>`:'';
-  $('bookList').innerHTML=now+`<div class="box past"><div class="who fine">11월 22일 (토) · 롤링홀</div><b>지난 공연 (예시)</b><p class="fine" style="margin:2px 0 0">No.1209과 함께 완성한 티켓 · 교차역 2개</p></div>`;
+  const now=s&&m?`<div class="box">${tk}<p class="fine" style="margin:12px 0 0;color:var(--ink)">${md(dt(s.d))} · ${esc(s.venue)} · ${st.merged?`Ticket completed with No.${m.code}`:'Half used alone'}</p>
+    <p class="lab" style="margin:16px 0 0">Crossings</p><ul class="shared-list">${m.shared.map(t=>`<li>${XM}<div><b>${esc(SONG[t][0])}</b><span>${esc(SONG[t][1])}</span></div></li>`).join('')}</ul>
+    ${st.day>=2?`<p class="lab" style="margin:18px 0 0">Letters</p>${st.mine.sent?myEnv('closed'):''}${theirEnv(false)}`:''}</div>`:'';
+  $('bookList').innerHTML=now+`<div class="box past"><div class="who fine">Sat, Nov 22 · Rolling Hall</div><b>Past show (example)</b><p class="fine" style="margin:2px 0 0">Ticket completed with No.1209 · 2 crossings</p></div>`;
 }
 
 /* the kept ticket: both halves, whole, with a thin gap left where they were joined */
 function keptTicket(punched){
-  return `<div class="kept" role="img" aria-label="함께 완성한 하프 티켓, 두 반쪽이 맞물린 자리가 남아 있음"><div class="kh a">${ticketSVG({part:'a',still:true,punched})}</div><div class="kh b">${ticketSVG({part:'b',still:true,punched})}</div></div>`;
+  return `<div class="kept" role="img" aria-label="Half ticket completed together, with the gap where the halves met"><div class="kh a">${ticketSVG({part:'a',still:true,punched})}</div><div class="kh b">${ticketSVG({part:'b',still:true,punched})}</div></div>`;
 }
 
 /* ---------- the ticket: an upright MetroCard-style stub on silver foil ----------
@@ -1172,16 +1173,16 @@ function ticketSVG(o){ /* o: {part:'a'|'b'|'both', merged, punched, anim, still}
     <text x="30" y="40" font-family="${SANS}" font-weight="700" font-size="18" fill="${TK.blue}">Half Ticket Use</text>
     ${dots('EXPIRES',30,80,20,I)}${dots(mmddyy,286,80,20,I)}
     ${dots(`${x.getFullYear()}${pad2(mo+1)}${pad2(day)}${time.slice(0,2)}`,30,110,20,I)}${dots(code,286,110,20,I)}
-    <text x="${TW-30}" y="134" text-anchor="end" font-family="${KR}" font-weight="700" font-size="14" fill="${I}">반쪽만으로는 무효.</text>
+    <text x="${TW-30}" y="134" text-anchor="end" font-family="${KR}" font-weight="700" font-size="14" fill="${I}">Not valid alone.</text>
     <text x="30" y="254" font-family="${SANS}" font-weight="800" font-size="22" fill="${I}">Listening Subway</text>
     ${dots('HALF A',30,334,50,I)}${oval(470,302,COL.a)}
     <text x="30" y="372" font-family="${KR}" font-weight="700" font-size="16" fill="${I}"${sl}>${esc(showLine)}</text>
     ${dots('HALF B',30,534,50,I)}${oval(470,560,COL.b)}
-    <text x="30" y="568" font-family="${KR}" font-weight="700" font-size="16" fill="${I}">${mo+1}월 ${day}일 (${DOWK[x.getDay()]}) ${time} · 2인 입장</text>
+    <text x="30" y="568" font-family="${KR}" font-weight="700" font-size="16" fill="${I}">${DOWK[x.getDay()].toUpperCase()} ${MONS[mo].toUpperCase()} ${day} · ${time} · ADMIT 2</text>
     <rect x="30" y="598" width="176" height="48" fill="none" stroke="${I}" stroke-width="3"/>${dots('ONE SHOW',42,632,22,I)}
     ${dots(MON[mo],228,646,48,I)}
-    <text x="30" y="690" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">공연 당일 1회 유효. 두 반쪽을 함께 제시해야 하며</text>
-    <text x="30" y="711" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">양도할 수 없습니다. Non Transferable.</text>
+    <text x="30" y="690" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">Valid once on show day. Both halves must be shown</text>
+    <text x="30" y="711" font-family="${KR}" font-style="italic" font-weight="700" font-size="15" fill="${TK.blue}">together. Non Transferable.</text>
     <line x1="30" y1="776" x2="${TW-30}" y2="776" stroke="${I}" stroke-width="1.5" opacity=".5"/>
     ${dots('ADMIT 2',30,812,20,I)}${dots(time,30,840,20,I)}
     ${dots('HALF VALID',TW-30,812,18,I,'end')}${dots(mmddyy,TW-30,840,18,I,'end')}`;
@@ -1191,7 +1192,7 @@ function ticketSVG(o){ /* o: {part:'a'|'b'|'both', merged, punched, anim, still}
     <path transform="translate(${q0x.toFixed(2)} ${q0y.toFixed(2)}) scale(${m.toFixed(4)})" d="${qrModules()}" fill="#0b0d12" shape-rendering="crispEdges"/></g>
     <rect class="qscanbar" x="${QRB.x}" y="${QRB.y-6}" width="${QRB.s}" height="12" fill="url(#${id}s)"/>`;
   /* gate validation: an ink stamp, one per half so a solo entry is stamped too */
-  const stampAt=(cy)=>`<g transform="rotate(-12 300 ${cy})" opacity=".82"><rect x="214" y="${cy-30}" width="172" height="60" rx="8" fill="none" stroke="${TK.blue}" stroke-width="4"/><text x="300" y="${cy-4}" text-anchor="middle" font-family="${KR}" font-weight="800" font-size="20" fill="${TK.blue}">입장 완료</text><text x="300" y="${cy+20}" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="14" letter-spacing="1" fill="${TK.blue}">${pad2(mo+1)}.${pad2(day)} ${time} · ${code}</text></g>`;
+  const stampAt=(cy)=>`<g transform="rotate(-12 300 ${cy})" opacity=".82"><rect x="214" y="${cy-30}" width="172" height="60" rx="8" fill="none" stroke="${TK.blue}" stroke-width="4"/><text x="300" y="${cy-4}" text-anchor="middle" font-family="${KR}" font-weight="800" font-size="20" fill="${TK.blue}">ENTERED</text><text x="300" y="${cy+20}" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="14" letter-spacing="1" fill="${TK.blue}">${pad2(mo+1)}.${pad2(day)} ${time} · ${code}</text></g>`;
   const stamps=o.punched?stampAt(196)+stampAt(735):'';
   const defs=`<defs><clipPath id="${id}c"><path d="${TSHAPE}"/></clipPath><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity="0"/><stop offset=".5" stop-color="#2f6bff" stop-opacity=".6"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}a"><polygon points="0,0 ${TW},0 ${[...tear].reverse().map(p=>p.join(',')).join(' ')}"/></clipPath>
@@ -1200,7 +1201,7 @@ function ticketSVG(o){ /* o: {part:'a'|'b'|'both', merged, punched, anim, still}
   const half=k=>`<g class="g${k.toUpperCase()}" clip-path="url(#${id}${k})">${inner}</g>`;
   const vb=o.part==='a'?[0,0,TW,MID+AMP+2]:o.part==='b'?[0,MID-AMP-2,TW,TH-MID+AMP+2]:[0,0,TW,TH];
   const svgBody=o.part==='both'?half('a')+half('b')+(o.merged?`<polyline points="${tp}" fill="none" stroke="${I}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 6"/>`:''):half(o.part);
-  const label=o.part==='both'?`하나로 합쳐진 하프 티켓. ${s.title}, ${venue}, ${mo+1}월 ${day}일 ${time}${o.punched?', 입장 완료':''}`:`하프 티켓 Half ${o.part.toUpperCase()}. ${s.title}, ${venue}, ${mo+1}월 ${day}일 ${time}${o.punched?', 입장 완료':''}`;
+  const label=o.part==='both'?`Joined half ticket. ${s.title}, ${venue}, ${MONS[mo]} ${day} ${time}${o.punched?', entered':''}`:`Half ticket Half ${o.part.toUpperCase()}. ${s.title}, ${venue}, ${MONS[mo]} ${day} ${time}${o.punched?', entered':''}`;
   /* foil masks share the ticket's viewBox, cut to the same half */
   const clip=o.part==='a'?`<clipPath id='h'><polygon points='0,0 ${TW},0 ${[...tear].reverse().map(p=>p.join(',')).join(' ')}'/></clipPath>`:o.part==='b'?`<clipPath id='h'><polygon points='${tp} ${TW},${TH} 0,${TH}'/></clipPath>`:'';
   const cp=clip?` clip-path='url(#h)'`:'';
@@ -1231,13 +1232,13 @@ document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.
   const b=el.getBoundingClientRect();HOLO.active=true;holoSet(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height)));});
 function holoTilt(e){if(e.gamma==null)return;HOLO.active=true;HOLO.gyro=true;holoSet(Math.min(1,Math.max(0,.5+e.gamma/50)),Math.min(1,Math.max(0,.5+(e.beta-45)/50)));}
 /* tilt is a toggle: on → the foil follows the phone; off → back to the slow idle shimmer */
-const GYRO_ON='홀로그램 기울이기 끄기',GYRO_OFF='휴대폰 기울여 홀로그램 보기';
+const GYRO_ON='Turn off hologram tilt',GYRO_OFF='Tilt your phone to see the hologram';
 function gyroLabel(btn){if(!btn)return;btn.textContent=HOLO.gyroOn?GYRO_ON:GYRO_OFF;btn.setAttribute('aria-pressed',HOLO.gyroOn?'true':'false');}
 async function holoGyro(btn){
   if(HOLO.gyroOn){window.removeEventListener('deviceorientation',holoTilt);HOLO.gyroOn=false;HOLO.gyro=false;HOLO.active=false;HOLO.t0=performance.now();gyroLabel(btn);return;}
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return;}
     window.addEventListener('deviceorientation',holoTilt);HOLO.gyroOn=true;gyroLabel(btn);}
-  catch(err){btn.textContent='이 기기에서는 기울이기를 쓸 수 없어요';btn.disabled=true;}}
+  catch(err){btn.textContent='Tilt isn’t available on this device';btn.disabled=true;}}
 
 /* ticket machine: my half feeds out of the slit in short jerks, then comes to the front */
 function printTicket(){
@@ -1261,7 +1262,7 @@ function drawHalf(){
   const k=st.half;
   $('hStage').className='hstage '+k; $('hStage').innerHTML=ticketSVG({part:k,still:true});
   $('hFoot').className='hfoot'+(k==='a'?' top':'');
-  $('hHow').textContent=k==='a'?'내 폰 아래쪽을 상대 폰 위쪽에 맞대고 두 사람이 함께 눌러 주세요.':'내 폰 위쪽을 상대 폰 아래쪽에 맞대고 두 사람이 함께 눌러 주세요.';
+  $('hHow').textContent=k==='a'?'Put the bottom of your phone against the top of theirs, and both press together.':'Put the top of your phone against the bottom of theirs, and both press together.';
   $('prg').style.stroke=COL[k];
 }
 const prg=$('prg');
@@ -1275,9 +1276,9 @@ function tell(){if(!room)return;try{room.presence({room:ROOM,half:st.half,holdin
 function check(){
   if(!$('v-half').classList.contains('on')||st.merged)return;
   const o=other();
-  if(!room)status('지금은 실시간 연결이 꺼져 있어요. 혼자 합치기로 진행해 주세요.',false);
-  else if(!o)status('나머지 반쪽을 찾는 중…',false);
-  else status(S(o).holding?'상대가 누르고 있어요':'나머지 반쪽이 가까이 있어요',true);
+  if(!room)status('Live connection is off right now. Use Join alone.',false);
+  else if(!o)status('Looking for the other half…',false);
+  else status(S(o).holding?'Your match is pressing':'The other half is close by',true);
   if(o&&holding&&(S(o).holding||S(o).merged))doMerge();
 }
 function joinRoom(){
@@ -1289,7 +1290,7 @@ function joinRoom(){
 const hb=$('holdBtn');
 function start(e){e.preventDefault();if(st.merged)return;holding=true;t0=performance.now();tell();loop();check();}
 function stop(){if(!holding)return;holding=false;cancelAnimationFrame(raf);setProg(0);tell();check();}
-function loop(){const v=Math.min(1,(performance.now()-t0)/900);setProg(v);if(v>=1&&!other())status(room?'누르고 있어요. 상대를 기다리는 중…':'지금은 실시간 연결이 꺼져 있어요. 혼자 합치기로 진행해 주세요.',false);if(holding)raf=requestAnimationFrame(loop);}
+function loop(){const v=Math.min(1,(performance.now()-t0)/900);setProg(v);if(v>=1&&!other())status(room?'Pressing. Waiting for your match…':'Live connection is off right now. Use Join alone.',false);if(holding)raf=requestAnimationFrame(loop);}
 hb.addEventListener('pointerdown',start);
 ['pointerup','pointercancel','pointerleave'].forEach(t=>hb.addEventListener(t,stop));
 hb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!holding)start(e);});
@@ -1341,7 +1342,7 @@ function route(){if($('signal').classList.contains('full'))sigFull(false);
 }
 function runMatchStatic(){ /* coming back: show the result without the scan */
   const mine=[...st.picked];
-  $('pool').innerHTML=POOL.map(p=>({...p,n:shareOf(p.songs,mine).length})).map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${p.n}</em><small>교차역</small></span></li>`).join('');
+  $('pool').innerHTML=POOL.map(p=>({...p,n:shareOf(p.songs,mine).length})).map(p=>`<li class="cand" data-c="${p.code}"><span class="code mono">No.${p.code}</span>${candSVG(p.songs,mine)}<span class="n"><em>${p.n}</em><small>Crossings</small></span></li>`).join('');
   $('scanBar').style.transition='none';$('scanBar').style.width='100%';$('pool').querySelectorAll('.n em').forEach(e=>e.parentNode.classList.add('land'));
   const r=$('mResult');r.dataset.static='1';showResult();delete r.dataset.static;r.classList.add('static');
 }
