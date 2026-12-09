@@ -128,6 +128,18 @@ p{margin:0 0 12px}
 .slidebtn .chev{letter-spacing:-2px;font-size:22px;opacity:.6}
 .home-go{margin-top:16px}
 .home-b{display:block;margin:6px auto 0;font-size:13px}
+/* home fits any phone height: the ticket and type shrink with the visible height so everything stays on one screen */
+.home-top{min-height:40px}
+.home-hero{margin-top:0;padding:clamp(4px,1.5dvh,24px) 2px clamp(4px,1.5dvh,20px)}
+.hero-tk{width:min(50%,200px,calc((100dvh - 430px) / 1.75));min-width:96px}
+.hero-txt{margin-top:clamp(14px,3.2dvh,44px)}
+.home-hero h1{font-size:clamp(32px,5dvh,44px)}
+.home-hero p{margin-top:clamp(4px,1dvh,10px);font-size:clamp(13px,1.75dvh,15px);line-height:1.45}
+.wroute{margin-top:clamp(10px,2dvh,22px);padding-top:clamp(10px,1.8dvh,18px)}
+.wroute li{font-size:11px;gap:6px}
+.home-go{margin-top:clamp(8px,1.6dvh,16px)}
+.home-go .btn,.home-go button{min-height:clamp(46px,6.2dvh,56px)}
+.home-b{margin-top:2px}
 
 /* my line */
 .connect{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
