@@ -175,13 +175,13 @@ p{margin:0 0 12px}
 .lgen em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:2px 6px}
 .songs{list-style:none;margin:0;padding:0}
 /* line build: rows slide in one by one, the blue line grows down to each station, the ring pops */
-.songs.build li{opacity:0;animation:stnIn .4s ease-out forwards;animation-delay:calc(var(--k)*.22s)}
+.songs.build li{opacity:0;animation:stnIn .4s ease-out forwards;animation-delay:var(--d,0s)}
 .songs.build li.up::before,.songs.build li.dn::after{transform:scaleY(0);transform-origin:top;animation:growY .12s linear forwards}
-.songs.build li.up::before{animation-delay:calc(var(--k)*.22s)}
-.songs.build li.dn::after{animation-delay:calc(var(--k)*.22s + .11s)}
-.songs.build li .stn{animation:xpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--k)*.22s + .08s)}
-.myline.build .lgen em{opacity:0;animation:fadein .4s ease forwards;animation-delay:calc(var(--n)*.22s)}
-#lineNext.late{opacity:0;animation:fadein .4s ease forwards;animation-delay:calc(var(--n,8)*.22s + .2s)}
+.songs.build li.up::before{animation-delay:var(--d,0s)}
+.songs.build li.dn::after{animation-delay:calc(var(--d,0s) + .11s)}
+.songs.build li .stn{animation:xpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d,0s) + .08s)}
+.myline.build .lgen em{opacity:0;animation:fadein .4s ease forwards;animation-delay:2.4s}
+#lineNext.late{opacity:0;animation:fadein .4s ease forwards;animation-delay:2.6s}
 .sample-link{display:block;margin:8px auto 0;font-size:12px}
 @keyframes stnIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 @keyframes growY{to{transform:scaleY(1)}}
@@ -450,7 +450,7 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 
 /* hologram ticket: silver foil stock + blue/orange foil on the crossing mark; layers follow the light */
 :root{--mx:50%;--my:50%;--rx:0deg;--ry:0deg;--h:0}
-.htk{position:relative;isolation:isolate;width:100%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.htk{position:relative;isolation:isolate;width:100%;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));touch-action:pan-y;will-change:transform;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
 .htk.still{transform:none;filter:none}
 .htk svg.ticket{position:relative}
 .htk .hl{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
@@ -501,7 +501,8 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
 .htk.ha .hl{top:0;bottom:auto;height:var(--hlh)}
 .htk.hb .hl{top:auto;bottom:0;height:var(--hlh)}
 /* ticket book: the whole ticket, halves kept a hair apart along the tear */
-.kept{max-width:330px;margin:0 auto;display:flex;flex-direction:column;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.kept .htk{transform:none;will-change:auto}
+.kept{max-width:330px;margin:0 auto;display:flex;flex-direction:column;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));touch-action:pan-y;will-change:transform;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
 .kept .kh.b{margin-top:calc(-4.0741% + 7px)}
 .kept .kh .htk{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 /* merging at the gate: the two printed halves slide together, then become one ticket */
@@ -703,12 +704,14 @@ const CAT=[
  ['SPEED DEMON','Justin Bieber','Pop'],['hate that i made you love me','Ariana Grande','Pop'],['BIRDS OF A FEATHER','Billie Eilish','Pop'],['Die with a Smile','Lady Gaga','Pop'],
  ['Beauty and a Beat','Justin Bieber','Pop'],['晩餐歌 - Bansanka','tuki.','J-pop'],['Marigold','Aimyon','J-pop'],['青と夏','Mrs. GREEN APPLE','J-rock'],
  ['斜陽','ヨルシカ','J-pop'],['Subtitle','Official HIGE DANdism','J-pop'],['Wake Me Up','Avicii','EDM'],['ないものねだり','KANA-BOON','J-rock'],
- ['Sofia','Clairo','Indie'],['Good Days','SZA','R&B'],['Hype Boy','NewJeans','K-pop'],['Nights','Frank Ocean','R&B']];
+ ['Sofia','Clairo','Indie'],['Good Days','SZA','R&B'],['Hype Boy','NewJeans','K-pop'],['Nights','Frank Ocean','R&B'],["DAISIES","Justin Bieber","Pop"],["Familiar (With J. Balvin)","Liam Payne","Pop"],["Strip That Down (feat. Quavo)","Liam Payne","Pop"],["Misery","Maroon 5","Pop Rock"],["Starboy","The Weeknd","R&B"]];
 const SONG=Object.fromEntries(CAT.map(s=>[s[0],s]));
-const LINE_A=CAT.slice(0,8).map(s=>s[0]);
+/* the real P1 export (Oct 11–25): every intentional pick, most played first; the top 10 make line A */
+const REC_SAMPLE=[["Beauty and a Beat","Justin Bieber","Pop",2],["Die with a Smile","Lady Gaga","Pop",2],["BIRDS OF A FEATHER","Billie Eilish","Pop",2],["hate that i made you love me","Ariana Grande","Pop",2],["SPEED DEMON","Justin Bieber","Pop",2],["DAISIES","Justin Bieber","Pop",1],["Familiar (With J. Balvin)","Liam Payne","Pop",1],["Strip That Down (feat. Quavo)","Liam Payne","Pop",1],["Misery","Maroon 5","Pop Rock",1],["Starboy","The Weeknd","R&B",1],["Paradise","Coldplay","Rock",1],["We Don't Talk Anymore (feat. Selena Gomez)","Charlie Puth","Pop",1],["I Miss You (feat. Julia Michaels)","Clean Bandit","Electronic",1],["Cold Water (feat. Justin Bieber & MØ)","Major Lazer","Electronic",1],["구속","플라이 투 더 스카이","K-pop",1],["기억의 빈자리","나얼","R&B",1],["사랑하는 법을 몰라서","FTISLAND","K-pop",1],["사랑아","더 원","K-pop",1],["운명을 거슬러","SG 워너비","K-pop",1],["Lie (Original Ver.)","박화요비","K-pop",1],["눈의 꽃 - 미안하다, 사랑한다 (Original Television Soundtrack)","박효신","K-pop",1],["오랜만이야","임창정","K-pop",1],["귀로","나얼","R&B",1],["With Coffee…","브라운 아이즈","R&B",1],["벌써 일년","브라운 아이즈","R&B",1],["Hymn for the Weekend","Coldplay","Rock",1],["Water Under the Bridge","Adele","Soul",1],["Can I Get It","Adele","Soul",1],["The Fate of Ophelia","Taylor Swift","Country",1],["Training Season","Dua Lipa","Pop",1],["Ghost","Justin Bieber","Pop",1],["Rather Be (feat. Jess Glynne)","Clean Bandit","Electronic",1],["Hey Mama (feat. Nicki Minaj, Bebe Rexha & Afrojack)","David Guetta","House",1],["Stay","Zedd","Electro House",1],["Lonely Together (feat. Rita Ora)","Avicii","House",1],["Firestone","Kygo","Electronic",1],["It Ain't Me (with Selena Gomez)","Kygo","Electronic",1],["Wild Ones (feat. Sia)","Flo Rida","Hip-hop",1],["Wake Me Up","Avicii","EDM",1],["Perfect Strangers","Jonas Blue","Electronic",1],["Beautiful Now","Zedd","Electro House",1],["Scared to Be Lonely","Martin Garrix","House",1],["Don't Let Me Down","The Chainsmokers","Electronic",1],["Something Just Like This","The Chainsmokers","Electronic",1],["Polaroid","Jonas Blue","Electronic",1],["Without You (feat. Sandro Cavazza)","Avicii","House",1],["楓","Spitz","J-pop",1],["春泥棒","ヨルシカ","J-pop",1],["愛を伝えたいだとか","Aimyon","J-pop",1],["幾億光年","Omoinotake","J-pop",1],["Walking with you","Novelbright","Alternative",1],["Subtitle","Official HIGE DANdism","J-pop",1],["さよならエレジー","Suda Masaki","J-pop",1],["見知らぬ糸","Spitz","J-pop",1],["青と夏","Mrs. GREEN APPLE","J-rock",1],["ビリミリオン","Yuuri","J-pop",1],["ピースサイン - Peace Sign","Kenshi Yonezu","J-pop",1],["斜陽","ヨルシカ","J-pop",1],["Marigold","Aimyon","J-pop",1],["晩餐歌 - Bansanka","tuki.","J-pop",1]];
+const LINE_A=REC_SAMPLE.slice(0,10).map(r=>r[0]);
 /* times each was picked in the P1 sample records */
 const LS_SAMPLE=[['SPEED DEMON',2],['hate that i made you love me',2],['BIRDS OF A FEATHER',2],['Die with a Smile',2],['Beauty and a Beat',2],['晩餐歌 - Bansanka',1],['Marigold',1],['青と夏',1]];
-const LINE_B=['Good Days','Marigold','Sofia','BIRDS OF A FEATHER','Hype Boy','青と夏','Nights'];
+const LINE_B=['Good Days','BIRDS OF A FEATHER','Sofia','Die with a Smile','Hype Boy','Starboy','Nights'];
 /* other people who applied for the same show (sample, anonymous: a ticket number and a line) */
 const POOL=[
  {code:'3184',songs:['Hype Boy','Good Days','Subtitle']},
@@ -780,6 +783,7 @@ function listView(){
   if(st.src==='ls')return st.ls.map(x=>({row:SONG[x.t],n:x.n}));
   return st.self.map(t=>({row:SONG[t]}));
 }
+const V0=()=>listView().length;
 function drawLine(){
   const L=[...st.picked];
   /* phone layout: the song list itself is the line, top to bottom. Checked songs are stations on the blue line;
@@ -793,12 +797,13 @@ function drawLine(){
   $('myline').style.setProperty('--n',L.length);
   const V=listView(), on=V.map(({row})=>st.picked.has(row[0])), first=on.indexOf(true), last=on.lastIndexOf(true);
   $('songs').innerHTML=V.map(({row:[t,a,g],n},i)=>{const c=[on[i]?'on':'off',first>-1&&i>first&&i<=last?'up':'',first>-1&&i>=first&&i<last?'dn':''].join(' ');
-    return `<li class="${c}" style="--k:${i}"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · picked ${n} time${n>1?'s':''}`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
+    const d=last<0||i<=last?i*.22:last*.22+(i-last)*.03; return `<li class="${c}" style="--d:${d.toFixed(2)}s"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · picked ${n} time${n>1?'s':''}`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
   const n=st.picked.size; const b=$('lineNext');
   b.disabled=n<3; b.textContent=n<3?(st.src==='ls'&&!st.ls.length?'Load your records to start':`Pick at least 3 songs (now ${n})`):`See recommended shows`;
   if(build){const sp=document.querySelector('#myline .lsum span');if(sp){let k=0;sp.textContent='0 stations';
-    const iv=setInterval(()=>{k++;sp.textContent=`${k} station${k>1?'s':''}`;if(k>=L.length)clearInterval(iv);},220);}
-    b.style.setProperty('--n',V.length);b.classList.add('late');setTimeout(()=>{$('songs').classList.remove('build');$('myline').classList.remove('build');b.classList.remove('late');},V.length*220+900);}
+    const iv=setInterval(()=>{k++;sp.textContent=`${k} station${k>1?'s':''}`;if(k>=L.length)clearInterval(iv);},Math.round(2400/Math.max(1,L.length)));}
+    b.style.setProperty('--n',V.length);b.classList.add('late');
+    document.documentElement.classList.remove('still');setTimeout(()=>{const y=$('myline').getBoundingClientRect().top+scrollY-64;scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});},60);setTimeout(()=>{$('songs').classList.remove('build');$('myline').classList.remove('build');b.classList.remove('late');},3400);}
 }
 $('songs').addEventListener('change',e=>{const t=e.target.value;if(e.target.checked)st.picked.add(t);else st.picked.delete(t);st.match=null;drawLine();});
 const NOTE={
@@ -841,7 +846,7 @@ $('addSong').addEventListener('submit',e=>{e.preventDefault();
   $('addTitle').value='';$('addArtist').value='';$('addTitle').focus();
   $('srcNote').textContent=NOTE.self();drawLine();});
 setSrc('ls',true);
-$('lsSample').onclick=()=>{st.ls=LS_SAMPLE.map(([t,n])=>({t,n}));st.lsFile='sample records';st.build=!matchMedia('(prefers-reduced-motion: reduce)').matches;setSrc('ls');};
+$('lsSample').onclick=()=>{REC_SAMPLE.forEach(([t,a,g])=>{if(!SONG[t]){const r=[t,a,g];CAT.push(r);SONG[t]=r;}});st.ls=REC_SAMPLE.map(([t,,,n])=>({t,n}));st.lsFile='listening-subway-2026-10-28.json';st.build=!matchMedia('(prefers-reduced-motion: reduce)').matches;setSrc('ls');};
 $('lineNext').onclick=()=>go('shows');
 
 /* ---------- 2 · shows ---------- */
@@ -944,8 +949,8 @@ function showResult(){
 /* ---------- 4 · my half (placeholder) ---------- */
 function drawTicket(){
   $('halfCard').innerHTML=`<div class="machine"><div class="slot"><i></i></div><div class="feed" id="tkFeed"><div class="tstage" id="tkStage"><div class="tk-half ${st.half}">${ticketSVG({part:st.half})}</div></div></div></div>
-    <div class="tk-acts"><button class="link" id="reprint">Print again</button><button class="link" id="gyroBtn">Tilt your phone to see the hologram</button></div>`;
-  $('reprint').onclick=printTicket;$('gyroBtn').onclick=e=>holoGyro(e.currentTarget);gyroLabel($('gyroBtn'));
+    <div class="tk-acts"><button class="link" id="reprint">Print again</button><button class="link" id="gyroBtn" data-gyro>Tilt your phone to see the hologram</button></div>`;
+  $('reprint').onclick=printTicket;gyroLabel();
   printTicket();
 }
 function zig(k){const e=k==='a'?16:0;let d=`M${e},0`;for(let i=0;i<=10;i++){const x=k==='a'?(i%2?6:16):(i%2?10:0);d+=` L${x},${i*10}`;}return d+` L${e},100 Z`;}
@@ -1140,9 +1145,10 @@ function gatePass(){st.entered=true;try{navigator.vibrate&&navigator.vibrate(40)
 function drawBook(){
   const s=st.show,m=st.match;
   const tk=st.merged?keptTicket(st.entered):`<div class="tk-half ${st.half}">${ticketSVG({part:st.half,punched:st.entered})}</div>`;
-  const now=s&&m?`<div class="box">${tk}<p class="fine" style="margin:12px 0 0;color:var(--ink)">${md(dt(s.d))} · ${esc(s.venue)} · ${st.merged?`Ticket completed with No.${m.code}`:'Half used alone'}</p>
+  const now=s&&m?`<div class="box">${tk}<div class="tk-acts"><button class="link" data-gyro>Tilt your phone to see the hologram</button></div><p class="fine" style="margin:12px 0 0;color:var(--ink)">${md(dt(s.d))} · ${esc(s.venue)} · ${st.merged?`Ticket completed with No.${m.code}`:'Half used alone'}</p>
     <p class="lab" style="margin:16px 0 0">Crossings</p><ul class="shared-list">${m.shared.map(t=>`<li>${XM}<div><b>${esc(SONG[t][0])}</b><span>${esc(SONG[t][1])}</span></div></li>`).join('')}</ul>
     ${st.day>=2?`<p class="lab" style="margin:18px 0 0">Letters</p>${st.mine.sent?myEnv('closed'):''}${theirEnv(false)}`:''}</div>`:'';
+  setTimeout(gyroLabel,0);
   $('bookList').innerHTML=now+`<div class="box past"><div class="who fine">Sat, Nov 22 · Rolling Hall</div><b>Past show (example)</b><p class="fine" style="margin:2px 0 0">Ticket completed with No.1209 · 2 crossings</p></div>`;
 }
 
@@ -1243,22 +1249,37 @@ setTimeout(()=>{const h=$('heroTk');if(h)h.innerHTML=keptTicket(false);},0);
 
 /* hologram light: one pointer/tilt source drives every ticket on screen */
 document.documentElement.style.setProperty('--tk-noise',`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .55  0 0 0 .9 0'/></filter><rect width='180' height='180' filter='url(#n)'/></svg>")}")`);
-const HOLO={active:false,t0:performance.now(),reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
+const HOLO={active:false,t0:performance.now(),reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,tx:.5,ty:.5,cx:.5,cy:.5};
+/* inputs (idle drift, finger, phone tilt) only set a target; every frame the ticket eases toward it,
+   so it never jumps when a finger lands, lifts, or the sensor jitters */
+function holoAim(px,py){HOLO.tx=Math.min(1,Math.max(0,px));HOLO.ty=Math.min(1,Math.max(0,py));}
 function holoSet(px,py){const r=document.documentElement.style;
   r.setProperty('--mx',(px*100).toFixed(1)+'%');r.setProperty('--my',(py*100).toFixed(1)+'%');
-  r.setProperty('--ry',((px-.5)*22).toFixed(2)+'deg');r.setProperty('--rx',((.5-py)*22).toFixed(2)+'deg');
+  r.setProperty('--ry',((px-.5)*16).toFixed(2)+'deg');r.setProperty('--rx',((.5-py)*16).toFixed(2)+'deg');
   r.setProperty('--h',((px*.6+py*.4)*100).toFixed(1));}
-(function idle(t){if(!HOLO.active&&!HOLO.reduce){const k=(t-HOLO.t0)/2600;holoSet(.5+Math.sin(k)*.32,.5+Math.cos(k*.8)*.22);}requestAnimationFrame(idle);})(performance.now());
-document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.htk');if(!el){if(HOLO.active&&!HOLO.gyro){HOLO.active=false;HOLO.t0=performance.now();}return;}
-  const b=el.getBoundingClientRect();HOLO.active=true;holoSet(Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height)));});
-function holoTilt(e){if(e.gamma==null)return;HOLO.active=true;HOLO.gyro=true;holoSet(Math.min(1,Math.max(0,.5+e.gamma/50)),Math.min(1,Math.max(0,.5+(e.beta-45)/50)));}
+(function loop(t){if(!HOLO.reduce){
+    if(!HOLO.active){const k=(t-HOLO.t0)/2600;holoAim(.5+Math.sin(k)*.3,.5+Math.cos(k*.8)*.2);}
+    const f=HOLO.active?.18:.06; HOLO.cx+=(HOLO.tx-HOLO.cx)*f; HOLO.cy+=(HOLO.ty-HOLO.cy)*f; holoSet(HOLO.cx,HOLO.cy);}
+  requestAnimationFrame(loop);})(performance.now());
+function holoRelease(){if(HOLO.gyro)return;HOLO.active=false;
+  /* pick up the idle drift from where the ticket is now, not from where the clock says */
+  HOLO.t0=performance.now()-Math.asin(Math.max(-1,Math.min(1,(HOLO.cx-.5)/.3)))*2600;}
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.htk,.kept');
+  if(!el){if(HOLO.active&&!HOLO.gyro)holoRelease();return;}
+  if(e.pointerType==='touch'&&!e.isPrimary)return;
+  const b=el.getBoundingClientRect();HOLO.active=true;holoAim((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);});
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,e=>{if(e.pointerType!=='mouse')holoRelease();},true));
+document.addEventListener('mouseleave',()=>{if(HOLO.active)holoRelease();});
+function holoTilt(e){if(e.gamma==null||e.beta==null)return;if(HOLO.b0==null){HOLO.b0=e.beta;HOLO.g0=e.gamma;}
+  HOLO.active=true;HOLO.gyro=true;holoAim(.5+(e.gamma-HOLO.g0)/36,.5+(e.beta-HOLO.b0)/36);}
 /* tilt is a toggle: on → the foil follows the phone; off → back to the slow idle shimmer */
 const GYRO_ON='Turn off hologram tilt',GYRO_OFF='Tilt your phone to see the hologram';
-function gyroLabel(btn){if(!btn)return;btn.textContent=HOLO.gyroOn?GYRO_ON:GYRO_OFF;btn.setAttribute('aria-pressed',HOLO.gyroOn?'true':'false');}
+function gyroLabel(){document.querySelectorAll('[data-gyro]').forEach(b=>{b.textContent=HOLO.gyroOn?GYRO_ON:GYRO_OFF;b.setAttribute('aria-pressed',HOLO.gyroOn?'true':'false');});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gyro]');if(b)holoGyro(b);});
 async function holoGyro(btn){
-  if(HOLO.gyroOn){window.removeEventListener('deviceorientation',holoTilt);HOLO.gyroOn=false;HOLO.gyro=false;HOLO.active=false;HOLO.t0=performance.now();gyroLabel(btn);return;}
+  if(HOLO.gyroOn){window.removeEventListener('deviceorientation',holoTilt);HOLO.gyroOn=false;HOLO.gyro=false;holoRelease();gyroLabel(btn);return;}
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return;}
-    window.addEventListener('deviceorientation',holoTilt);HOLO.gyroOn=true;gyroLabel(btn);}
+    HOLO.b0=null;window.addEventListener('deviceorientation',holoTilt);HOLO.gyroOn=true;gyroLabel(btn);}
   catch(err){btn.textContent='Tilt isn’t available on this device';btn.disabled=true;}}
 
 /* ticket machine: my half feeds out of the slit in short jerks, then comes to the front */
