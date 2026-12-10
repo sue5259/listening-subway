@@ -174,6 +174,18 @@ p{margin:0 0 12px}
 .lgen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lgen em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:2px 6px}
 .songs{list-style:none;margin:0;padding:0}
+/* line build: rows slide in one by one, the blue line grows down to each station, the ring pops */
+.songs.build li{opacity:0;animation:stnIn .4s ease-out forwards;animation-delay:calc(var(--k)*.22s)}
+.songs.build li.up::before,.songs.build li.dn::after{transform:scaleY(0);transform-origin:top;animation:growY .12s linear forwards}
+.songs.build li.up::before{animation-delay:calc(var(--k)*.22s)}
+.songs.build li.dn::after{animation-delay:calc(var(--k)*.22s + .11s)}
+.songs.build li .stn{animation:xpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--k)*.22s + .08s)}
+.myline.build .lgen em{opacity:0;animation:fadein .4s ease forwards;animation-delay:calc(var(--n)*.22s)}
+#lineNext.late{opacity:0;animation:fadein .4s ease forwards;animation-delay:calc(var(--n,8)*.22s + .2s)}
+.sample-link{display:block;margin:8px auto 0;font-size:12px}
+@keyframes stnIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes growY{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.songs.build li,.songs.build li.up::before,.songs.build li.dn::after,.songs.build li .stn,.myline.build .lgen em,#lineNext.late{animation:none;opacity:1;transform:none}}
 .songs li{position:relative}
 .songs li.up::before,.songs li.dn::after{content:"";position:absolute;left:13px;width:4px;background:var(--a)}
 .songs li.up::before{top:-1px;height:calc(50% + 2px)}
@@ -582,6 +594,7 @@ svg.ticket .punch{transform-origin:50% 0;animation:bite .25s cubic-bezier(.2,.9,
   </div>
   <div class="upload" id="upload">
     <label class="filebtn"><b>Load P1 records file</b><span>Choose the file you saved with Export JSON in Listening Subway</span><input type="file" id="lsFile" accept=".json,application/json"></label>
+    <button type="button" class="link sample-link" id="lsSample">No file? Use the sample records</button>
   </div>
   <form class="addsong" id="addSong" autocomplete="off"><input id="addTitle" placeholder="Song title" aria-label="Song title" maxlength="60"><input id="addArtist" placeholder="Artist" aria-label="Artist" maxlength="40"><button type="submit">Add</button><p class="err" id="addErr" hidden></p></form>
   <div class="myline" id="myline" aria-label="My line"></div>
@@ -729,7 +742,7 @@ const md=x=>`${DOWK[x.getDay()]}, ${MONS[x.getMonth()]} ${x.getDate()}`;
 const whenK=s=>`${md(dt(s.d))}${s.t?' '+s.t:''} · ${s.venue}`;
 
 /* ---------- state ---------- */
-const st={half:'a',src:'ls',self:[],ls:LS_SAMPLE.map(([t,n])=>({t,n})),lsFile:'',picked:new Set(LINE_A),show:null,match:null,day:0,merged:false,entered:false};
+const st={half:'a',src:'ls',self:[],ls:[],lsFile:'',build:false,picked:new Set(),show:null,match:null,day:0,merged:false,entered:false};
 const myGenres=()=>[...new Set([...st.picked].map(t=>(SONG[t][2]||'').toLowerCase()))];
 const shareOf=(a,b)=>a.filter(t=>b.includes(t));
 
@@ -773,12 +786,19 @@ function drawLine(){
      an unchecked song sits beside it, and the line runs past without stopping. */
   const G=[...new Set(L.map(t=>(SONG[t]&&SONG[t][2])||'').filter(Boolean))];
   $('myline').innerHTML=L.length?`<div class="lsum"><b>My line</b><span>${L.length} stations</span></div>${G.length?`<div class="lgen">${G.map(g=>`<em>${esc(g)}</em>`).join('')}</div>`:''}`
-    :'<p class="fine">Add songs and your line is drawn below.</p>';
+    :`<p class="fine">${st.src==='ls'?'Load your P1 records and your line is drawn here, station by station.':'Add songs and your line is drawn below.'}</p>`;
+  /* right after a file loads, the line is built in front of you: each song becomes a station, top to bottom */
+  const build=st.build; st.build=false;
+  $('songs').classList.toggle('build',build); $('myline').classList.toggle('build',build);
+  $('myline').style.setProperty('--n',L.length);
   const V=listView(), on=V.map(({row})=>st.picked.has(row[0])), first=on.indexOf(true), last=on.lastIndexOf(true);
   $('songs').innerHTML=V.map(({row:[t,a,g],n},i)=>{const c=[on[i]?'on':'off',first>-1&&i>first&&i<=last?'up':'',first>-1&&i>=first&&i<last?'dn':''].join(' ');
-    return `<li class="${c}"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · picked ${n} time${n>1?'s':''}`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
+    return `<li class="${c}" style="--k:${i}"><label><input type="checkbox" value="${esc(t)}" ${on[i]?'checked':''}><i class="stn" aria-hidden="true"></i><div><b>${esc(t)}</b><span>${esc(a)}${n?` · picked ${n} time${n>1?'s':''}`:''}</span></div>${g?`<em>${esc(g)}</em>`:'<span></span>'}</label></li>`;}).join('');
   const n=st.picked.size; const b=$('lineNext');
-  b.disabled=n<3; b.textContent=n<3?`Pick at least 3 songs (now ${n})`:`See recommended shows`;
+  b.disabled=n<3; b.textContent=n<3?(st.src==='ls'&&!st.ls.length?'Load your records to start':`Pick at least 3 songs (now ${n})`):`See recommended shows`;
+  if(build){const sp=document.querySelector('#myline .lsum span');if(sp){let k=0;sp.textContent='0 stations';
+    const iv=setInterval(()=>{k++;sp.textContent=`${k} station${k>1?'s':''}`;if(k>=L.length)clearInterval(iv);},220);}
+    b.style.setProperty('--n',V.length);b.classList.add('late');setTimeout(()=>{$('songs').classList.remove('build');$('myline').classList.remove('build');b.classList.remove('late');},V.length*220+900);}
 }
 $('songs').addEventListener('change',e=>{const t=e.target.value;if(e.target.checked)st.picked.add(t);else st.picked.delete(t);st.match=null;drawLine();});
 const NOTE={
@@ -801,7 +821,7 @@ function loadRecords(text,name){
     x.n++; if(when>x.last)x.last=when; seen.set(t.title,x);}
   const all=[...seen.values()].sort((a,b)=>b.n-a.n||(a.last<b.last?1:-1));
   if(!all.length)throw new Error('empty');
-  st.ls=all; st.lsFile=name; setSrc('ls');
+  st.ls=all; st.lsFile=name; st.build=!matchMedia('(prefers-reduced-motion: reduce)').matches; setSrc('ls');
 }
 const BADREC='This isn’t a Listening Subway records file. Choose the file you saved with Export JSON on the P1 Records screen.';
 $('lsFile').addEventListener('change',e=>{
@@ -821,6 +841,7 @@ $('addSong').addEventListener('submit',e=>{e.preventDefault();
   $('addTitle').value='';$('addArtist').value='';$('addTitle').focus();
   $('srcNote').textContent=NOTE.self();drawLine();});
 setSrc('ls',true);
+$('lsSample').onclick=()=>{st.ls=LS_SAMPLE.map(([t,n])=>({t,n}));st.lsFile='sample records';st.build=!matchMedia('(prefers-reduced-motion: reduce)').matches;setSrc('ls');};
 $('lineNext').onclick=()=>go('shows');
 
 /* ---------- 2 · shows ---------- */
