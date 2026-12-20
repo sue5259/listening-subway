@@ -739,7 +739,8 @@ const SHOWS=[
 const DOWK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
-const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})();
+/* the prototype lives on 2 Dec 2026, the day the show listings were checked, so the demo works on any real date */
+const TODAY=new Date(2026,11,2);
 const daysTo=s=>Math.round((dt(s.d)-TODAY)/864e5);
 const md=x=>`${DOWK[x.getDay()]}, ${MONS[x.getMonth()]} ${x.getDate()}`;
 const whenK=s=>`${md(dt(s.d))}${s.t?' '+s.t:''} · ${s.venue}`;
